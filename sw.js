@@ -1,6 +1,6 @@
 // Keš je ograničen na ovu aplikaciju na GitHub Pages.
 const prefix='bgvoz-static-';
-const version=prefix+'2.0.2';
+const version=prefix+'2.0.1';
 const scope=self.registration.scope;
 const home=new URL('index.html',scope).href;
 const files=[
