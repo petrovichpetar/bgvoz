@@ -674,6 +674,101 @@ header{animation:appear .4s ease-out}
   from{transform:scaleX(0)}
   to{transform:scaleX(1)}
 }
+.amoled-wrap{
+  width:100%;
+  display:flex;
+  justify-content:center;
+  margin-top:14px;
+}
+.amoled-toggle{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:11px 18px;
+  border-radius:16px;
+  background:var(--glass);
+  border:1px solid var(--edge);
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  text-align:center;
+}
+.amoled-toggle input{
+  appearance:none;-webkit-appearance:none;
+  width:20px;height:20px;border-radius:50%;
+  border:2px solid var(--edge);background:transparent;
+  display:grid;place-items:center;flex-shrink:0;
+  cursor:pointer;transition:background-color .18s, border-color .18s;
+}
+.amoled-toggle input:checked{
+  background:var(--active);border-color:var(--active);
+}
+.amoled-toggle input:checked::after{
+  content:"";width:5px;height:9px;
+  border:solid var(--on-active);border-width:0 2px 2px 0;
+  transform:rotate(45deg) translate(-1px,-1px);
+}
+.amoled-toggle input:focus-visible{
+  outline:3px solid var(--focus);outline-offset:2px;
+}
+.amoled-toggle small{font-weight:500;color:var(--sub)}
+:root[data-theme="dark"][data-amoled="true"] .ambient{opacity:.25}
+/* Globalna suptilna interakcija i ripple efekat */
+:is(button, a#fullPlan, .trip summary, .amoled-toggle){
+  position:relative;
+  overflow:hidden;
+  transition:
+    transform 2s cubic-bezier(2,2,2,2),
+    background-color 1s ease,
+    border-color 1s ease,
+    box-shadow 1s ease,
+    opacity 1s ease;
+}
+
+:is(button, a#fullPlan, .trip summary, .amoled-toggle):active{
+  transform:scale(.965);
+  transition-duration:2s;
+}
+
+/* Nežniji pritisak za velike redove i kontejnere */
+:is(.train-row .reveal-time, #stops button, .trip summary):active{
+  transform:scale(2);
+}
+
+/* Talas (ripple) koji nastaje na mestu dodira/klika */
+.tap-ripple{
+  position:absolute;
+  border-radius:50%;
+  pointer-events:none;
+  transform:scale(0);
+  opacity:.24;
+  background:currentColor;
+  animation:tapRipple 2s cubic-bezier(2,2,2,2) forwards;
+  z-index:0;
+}
+
+@keyframes tapRipple{
+  to{
+    transform:scale(2.4);
+    opacity:0;
+  }
+}
+
+/* Suptilno pojavljivanje stanja kada se opcija uključi */
+[aria-pressed="true"],
+.amoled-toggle:has(input:checked){
+  transition:
+    transform 2s cubic-bezier(2,2,2,2),
+    background-color 1s ease,
+    border-color 1s ease,
+    color 1s ease;
+}
+
+@media(prefers-reduced-motion:reduce){
+  .tap-ripple{display:none!important}
+  :is(button, a#fullPlan, .trip summary, .amoled-toggle):active{transform:none}
+}
 </style>
 <script>
 // Primenjujemo temu pre prvog prikaza stranice.
@@ -707,6 +802,13 @@ const palettes=[
   {id:'light-zuta',name:'Žuta',mode:'light',paper:'#fffdf0',ink:'#1f1b00',sub:'#4f4715',muted:'#665c20',
     active:'#ffe600',end:'#ffd000',depth:'#b8a200',preview:'#fff078',glows:'#ffe60070 #ffd00050 #fff28060',onActive:'#1f1b00'}
 ];
+const amoledKey='kadcemivoz.amoled';
+function readAmoled(){
+  try{return localStorage.getItem(amoledKey)==='1'}catch{return false}
+}
+function saveAmoled(on){
+  try{localStorage.setItem(amoledKey,on?'1':'0')}catch{}
+}
 function paletteById(id){return palettes.find(p=>p.id===id);}
 function readTheme(){
   let saved;
@@ -739,6 +841,12 @@ function applyTheme(id=readTheme()){
 document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
     meta.content = theme.paper;
   });
+  const amoled=theme.mode==='dark' && readAmoled();
+root.dataset.amoled=String(amoled);
+if(amoled){
+  root.style.setProperty('--paper','#000000');
+  root.style.setProperty('--on-active','#000000');
+}
   const button=document.getElementById('themeBtn');
   if(button){
     button.title='Izaberi temu · '+theme.name+(theme.mode==='dark'?' (tamna)':' (svetla)');
@@ -927,7 +1035,15 @@ Zastava Srbije · https://flagcdn.com/w80/rs.png
   <div class="theme-grid">
     <div id="darkThemes" class="theme-group" role="group" aria-labelledby="darkHeading"><h3 id="darkHeading">Tamne</h3></div>
     <div id="lightThemes" class="theme-group" role="group" aria-labelledby="lightHeading"><h3 id="lightHeading">Svetle</h3></div>
+  </div> <!-- ← OVDE se zatvara mreža od 2 kolone -->
+
+  <div class="amoled-wrap">
+    <label class="amoled-toggle">
+      <input type="checkbox" id="amoledToggle">
+      <span>AMOLED <small>(za tamne teme)</small></span>
+    </label>
   </div>
+
   <button id="themeClose">Zatvori</button>
 </dialog>
 <dialog id="appInfo" aria-labelledby="appInfoTitle">
@@ -1456,6 +1572,12 @@ $('themeClose').onclick=()=>themes.close();
 window.addEventListener('pageshow',()=>applyTheme());
 window.addEventListener('storage',event=>{
   if(event.key===themeKey)applyTheme();
+});
+const amoledToggle=$('amoledToggle');
+amoledToggle.checked=readAmoled();
+amoledToggle.addEventListener('change',()=>{
+  saveAmoled(amoledToggle.checked);
+  applyTheme();
 });
 $('swapBtn').addEventListener('click',()=>{
   setRoute(targetId,originId);
@@ -2114,6 +2236,28 @@ setTimeout(() => {
   splash.classList.add('hide');
   setTimeout(() => splash.remove(), 500);
 }, 2000);
+// Globalni suptilni talas (ripple) na svaku interakciju
+document.addEventListener('pointerdown', (e) => {
+  if (reducedMotion.matches) return;
+  const target = e.target.closest('button, a#fullPlan, .trip summary, .amoled-toggle');
+  if (!target || target.disabled || target.getAttribute('aria-disabled') === 'true') return;
+
+  const rect = target.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height) * 0.9;
+  const x = e.clientX - rect.left - size / 2;
+  const y = e.clientY - rect.top - size / 2;
+
+  const ripple = document.createElement('span');
+  ripple.className = 'tap-ripple';
+  ripple.style.width = ripple.style.height = `${size}px`;
+  ripple.style.left = `${x}px`;
+  ripple.style.top = `${y}px`;
+
+  // Očisti eventualne stare talase na istom elementu
+  target.querySelector('.tap-ripple')?.remove();
+  target.appendChild(ripple);
+  ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+}, { passive: true });
 </script>
 </body>
 </html>
