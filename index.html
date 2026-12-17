@@ -858,7 +858,7 @@ Zastava Srbije · https://flagcdn.com/w80/rs.png
     </button>
   </div>
   <div class="info-body">
-    <p class="info-version"><strong>BG:Voz — Red vožnje</strong><br>Verzija: <span id="appVersion">2.0.0</span></p>
+    <p class="info-version"><strong>BG:Voz — Red vožnje</strong><br>Verzija: <span id="appVersion">2.0</span></p>
     <p id="updateStatus" role="status">Proveri da li postoji novija verzija aplikacije i reda vožnje.</p>
     <button id="updateAppBtn">Proveri ažuriranja</button>
   </div>
@@ -1948,22 +1948,25 @@ async function checkGitHubUpdate(){
       updateBtn.textContent = 'Preuzmi i ažuriraj';
       updateBtn.disabled = false;
       updateBtn.onclick = async () => {
-        updateBtn.disabled = true;
-        updateStatus.textContent = 'Preuzimam novu verziju…';
-        try{
-          if('caches' in window){
-            const keys = await caches.keys();
-            await Promise.all(keys.map(k => caches.delete(k)));
-          }
-          if('serviceWorker' in navigator){
-            const reg = await navigator.serviceWorker.getRegistration();
-            if(reg) await reg.update();
-          }
-        }catch{}
-        const url = new URL(location.href);
-        url.searchParams.set('v', String(data.version));
-        location.replace(url.toString());
-      };
+  updateBtn.disabled = true;
+  updateStatus.textContent = 'Preuzimam novu verziju…';
+  try {
+    // 1. Obriši sav Cache Storage
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    // 2. Odjavi stari Service Worker da ne bi servirao stari index.html
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+  } catch {}
+  // 3. Forsiraj potpuno novo učitavanje sa servera
+  const url = new URL(location.href);
+  url.searchParams.set('v', String(data.version));
+  location.replace(url.toString());
+};
     }else{
       updateStatus.textContent = `Aplikacija je ažurna (verzija ${APP_VERSION}).`;
       updateBtn.textContent = 'Osveži stranicu';
