@@ -1,0 +1,2009 @@
+<!doctype html>
+<html lang="sr-Latn" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1526" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BG:Voz">
+  <title>BG:Voz — Red vožnje</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+@font-face{
+  font-family:Manrope;font-weight:200 800;font-display:swap;
+  src:url("./manrope-latin.woff2") format("woff2");
+}
+@font-face{
+  font-family:Manrope;font-weight:200 800;font-display:swap;
+  src:url("./manrope-latin-ext.woff2") format("woff2");
+  unicode-range:U+0100-024F;
+}
+:root{
+  color-scheme:dark;
+  --paper:#091525;--ink:#f6fbff;--sub:#d7e4f2;--muted:#c0cfde;
+  --edge:#f1f6ff26;--glass:#dfeeff10;--raised:#e1efff1a;--row:#e4eeff0a;
+  --active:#79e6fa;--on-active:#071e32;--end:#84baff;
+  --next:#c7ddff22;--glow:#5ccaf828;--pulse:#65dfff80;--focus:var(--active);
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --edge:#ffffffda;--glass:#ffffff80;--raised:#ffffffb5;--row:#ffffff78;
+  --next:#ffffffd9;--on-active:#fff;
+}
+@supports(background:color-mix(in srgb,red,white)){
+  :root{
+    --glass:color-mix(in srgb,var(--ink) 6%,transparent);
+    --raised:color-mix(in srgb,var(--ink) 11%,transparent);
+    --next:color-mix(in srgb,var(--active) 14%,var(--paper) 56%);
+    --edge:color-mix(in srgb,var(--ink) 14%,transparent);
+  }
+  :root[data-theme="light"]{--next:color-mix(in srgb,var(--active) 8%,white)}
+}
+*{box-sizing:border-box}
+html{background:var(--paper);-webkit-text-size-adjust:100%}
+body{margin:0;position:relative;min-height:100vh;color:var(--ink);font:16px/1.4 Manrope,system-ui,sans-serif;letter-spacing:-.02em;isolation:isolate}
+.ambient{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.ambient::before,.ambient::after{
+  content:"";position:absolute;inset:-5%;animation:drift 23s ease-in-out infinite;
+}
+.ambient::before{
+  background:radial-gradient(ellipse 65% 65% at 97% 32%,var(--g1),transparent 95%),
+             radial-gradient(ellipse 55% 55% at 12% 96%,var(--g2),transparent 95%);
+}
+.ambient::after{
+  animation-duration:17s;animation-direction:reverse;
+  background:radial-gradient(ellipse 60% 50% at 3% 5%,var(--g3),transparent 95%);
+}
+@keyframes drift{
+  0%,100%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(7%,-5%) scale(1.16)}
+  67%{transform:translate(-6%,7%) scale(1.16)}
+}
+h1,h2,p{margin:0}
+button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent;transition:background-color .18s,transform .18s,box-shadow .18s}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+svg{width:21px;height:21px;vertical-align:middle;flex-shrink:0}
+.shell{width:min(1040px,calc(100% - 64px));margin:auto;padding:env(safe-area-inset-top) 0 max(28px,env(safe-area-inset-bottom))}
+.brand,.current,.board-head,.board-tabs,.detail,.countdown,.departure,.board-actions,footer{display:flex;align-items:center}
+.board-head,footer{justify-content:space-between}
+header{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;padding:30px 0 38px}
+#weather{justify-self:end;text-decoration:none;color:var(--ink);background:var(--glass);border:1px solid var(--edge);border-radius:24px;padding:11px 14px;text-align:center}
+#weather:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+#weather span{display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.3;font-size:15px}
+#weather svg{width:18px;height:18px}
+.identity{text-align:center}
+.brand{justify-content:center;gap:10px;font-weight:800;font-size:25px;letter-spacing:-.055em;line-height:1.25}
+.brand img{width:30px;height:20px;border-radius:4px;box-shadow:0 0 0 1px #ffffff24}
+.info-badge{
+  display:inline-grid;place-items:center;
+  width:18px;height:18px;border-radius:5px;
+  border:1px solid var(--edge);background:var(--glass);
+  color:var(--sub);font-size:11px;font-weight:800;
+  font-style:normal;line-height:1;letter-spacing:0;
+  transform:translateY(-1px);
+}
+.info-badge:hover{background:var(--raised);color:var(--ink)}
+.current{justify-content:center;gap:7px;font-size:13px;font-weight:550;margin-top:4px;color:var(--sub);font-variant-numeric:tabular-nums}
+.icon-btn,#swapBtn,.train-icon,.find-icon{display:grid;place-items:center;border-radius:50%;flex-shrink:0}
+.icon-btn,#swapBtn{width:46px;height:46px;background:var(--glass);border:1px solid var(--edge)}
+[data-theme="light"] .sun,[data-theme="dark"] .moon{display:none}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:clamp(42px,6vw,84px);align-items:start}
+main.choosing{display:block;max-width:510px;margin:clamp(30px,10vh,110px) auto clamp(60px,16vh,180px)}
+.choosing .journey{position:static}
+.choosing .board,main:not(.choosing) .search-title{display:none}
+.search-title{text-align:center;margin-bottom:24px;font-size:clamp(26px,4vw,34px);letter-spacing:-.05em;line-height:1.2}
+.journey{position:sticky;top:28px;min-width:0}
+.route,.board-tabs,.train-row,.countdown,.board-empty,.outlook{
+  background:var(--glass);border:1px solid var(--edge);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+}
+.route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;border-radius:26px;padding:23px 22px}
+.station{min-width:0;display:flex;flex-direction:column;justify-content:center;position:relative;min-height:48px}
+.station{align-items:flex-start;text-align:left;border-radius:12px;transition:transform .25s,background-color .2s}
+.station::before{content:"";position:absolute;inset:-13px -3px}
+.station:first-child::before{left:-12px}
+.station:last-child::before{right:-12px}
+.station[aria-expanded="true"] small::after{transform:rotate(-135deg)}
+.station small::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;transition:transform .24s;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg)}
+.station strong{text-wrap:balance;overflow-wrap:anywhere}
+.station:last-child{align-items:flex-end}
+.station:last-child{text-align:right}
+.station small{color:var(--sub);display:block;font-weight:550;font-size:13px;margin-bottom:4px}
+.station strong{display:block;font-size:clamp(15px,1.55vw,18px);font-weight:730;letter-spacing:-.038em;line-height:1.28}
+#swapBtn{background:var(--raised)}
+#swapBtn:disabled{opacity:.46;cursor:default}
+#swapBtn svg{width:23px;height:23px}
+#findBtn{position:relative;width:100%;margin-top:15px;min-height:62px;padding:12px 56px;display:grid;place-items:center;border-radius:36px;color:var(--on-active);background:linear-gradient(110deg,var(--active),var(--end));overflow:hidden;font-size:18px;font-weight:800;letter-spacing:-.035em;box-shadow:inset 0 1px 0 #ffffff40,0 3px 0 var(--depth),0 10px 30px var(--glow);touch-action:manipulation}
+.find-icon{position:absolute;top:7px;left:7px;bottom:7px;aspect-ratio:1;background:var(--on-active);color:var(--active)}
+.find-icon svg{width:24px;height:24px}
+.warning{display:none;font-size:13px;font-weight:600;text-align:center;color:var(--sub);margin-top:18px}
+.warning.visible{display:block}
+
+/* Vreme polaska */
+.hero{position:relative;overflow:clip;text-align:center;padding:48px 0 38px;scroll-margin-top:16px;isolation:isolate}
+.hero:focus{outline:none}
+.hero-label{color:var(--sub);font-weight:550;font-size:17px;letter-spacing:-.025em}
+.next-time{display:block;margin:6px auto 20px;padding-right:.06em;font-size:clamp(78px,8vw,108px);line-height:1.12;letter-spacing:-.065em;font-weight:750;font-variant-numeric:tabular-nums}
+.detail{justify-content:center;gap:12px;font-size:15px;font-weight:600;color:var(--sub);flex-wrap:wrap}
+.countdown{gap:7px;padding:8px 15px;border-radius:30px;font-size:15px;color:var(--ink);font-weight:750;background:var(--raised)}
+.countdown svg{width:18px;height:18px}
+.empty-hero h2{font-size:25px;letter-spacing:-.04em}
+.empty-hero p{margin-top:10px;color:var(--sub);font-size:15px}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse closest-side,var(--pulse),transparent);z-index:-1;opacity:0;pointer-events:none}
+.hero.emphasis::before{animation:halo 1.35s ease-out}
+.hero.emphasis :is(.next-time,.empty-hero){animation:spotlight 1.05s cubic-bezier(.22,.75,.26,1)}
+#findBtn:active{
+  transform:translateY(4px) scale(.975);transition-duration:65ms;
+  box-shadow:inset 0 2px 5px #09152538,0 3px 12px var(--glow);
+}
+#findBtn.seeking:not(:active){animation:release .38s ease-out}
+@keyframes release{
+  0%{transform:translateY(4px) scale(.975)}
+  55%{transform:translateY(-1px) scale(1.01)}
+  100%{transform:none}
+}
+#findBtn.seeking svg{animation:point .55s ease-in-out}
+@keyframes point{45%{transform:translateY(4px)}}
+@keyframes halo{0%{opacity:0;transform:scale(.5)}25%{opacity:.4}100%{opacity:0;transform:scale(1)}}
+@keyframes spotlight{0%{transform:scale(1)}30%{transform:scale(1.1);text-shadow:0 0 .4em var(--pulse)}65%{transform:scale(.99)}100%{transform:scale(1)}}
+
+/* Prognoza uz polazak */
+.outlook{
+  margin:24px auto 0;display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:10px 16px;border-radius:21px;text-align:left;
+  font-size:15px;line-height:1.45;
+}
+.outlook-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:var(--raised)}
+.outlook-icon svg{width:24px;height:24px}
+.outlook:empty{display:none}
+.hero.emphasis .outlook{animation:appear .44s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}}
+.signature{font-weight:800;letter-spacing:.055em}
+footer a{color:inherit;text-underline-offset:3px}
+
+/* Red vožnje */
+.board{min-width:0}
+.board-head{gap:10px;margin-bottom:15px}
+.board-head h2{font-size:24px;letter-spacing:-.05em;line-height:1.2;font-weight:800}
+.board-tabs{display:flex;margin-left:auto;border-radius:28px;padding:4px;position:relative;isolation:isolate}
+.board-tabs::before{content:"";position:absolute;z-index:-1;inset:4px 50% 4px 4px;background:var(--active);border-radius:28px;transition:transform .24s cubic-bezier(.22,.7,.2,1)}
+.board-tabs:has(#pastBtn[aria-pressed="true"])::before{transform:translateX(100%)}
+.board-tab{font-weight:700;font-size:14px;min-height:36px;width:88px;border-radius:22px;transition:color .2s}
+.board-tab[aria-pressed="true"]{color:var(--on-active)}
+@supports not selector(:has(*)){.board-tabs::before{display:none}.board-tab[aria-pressed="true"]{background:var(--active)}}
+#refreshBtn svg{width:19px;height:19px}
+table,thead,tbody{display:block}
+tr{display:grid;grid-template-columns:36% 1fr 19%;gap:6px;align-items:center;padding:12px 18px 12px 12px}
+th,td{padding:0;text-align:left;line-height:1.35}
+th{color:var(--sub);font-weight:550;font-size:13px}
+th:first-child{padding-left:6px}
+th:last-child,.arrival{text-align:right}
+thead tr{padding-block:6px 10px}
+tbody{display:grid;gap:7px}
+.train-row{border-radius:20px;background:var(--row);border-color:#ffffff1c}
+[data-theme="light"] .train-row{border-color:#ffffff9e}
+.departure{gap:12px}
+.train-icon{width:41px;height:41px;background:var(--raised)}
+.train-icon svg{width:22px;height:22px}
+.departure strong,.arrival{font-variant-numeric:tabular-nums}
+.departure strong{display:block;font-size:20px;letter-spacing:-.045em;font-weight:780}
+.departure small,.train-destination small{display:block;color:var(--sub);font-size:12px;font-weight:550;margin-top:1px}
+.train-destination{font-weight:650;letter-spacing:-.03em;font-size:16px}
+.arrival{color:var(--muted);font-weight:550;font-size:15px}
+.next-row{position:relative;background:var(--next);border-color:#ffffff4d}
+.reveal-time{font-size:15px;font-weight:750}
+.reveal-time::after{content:"";position:absolute;inset:0;border-radius:20px}
+.reveal-time:active{transform:none}
+.next-row .train-icon{color:var(--on-active);background:var(--active)}
+.next-row .departure small{color:var(--ink);font-weight:650}
+.past-row{color:var(--sub)}
+tbody tr:has(.board-empty){display:block;padding:0}
+.board-empty{display:block;grid-column:1/-1;border-radius:18px;text-align:center;color:var(--sub);padding:32px 10px;font-size:14px}
+.board-actions{justify-content:center}
+#moreBtn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 18px;margin-top:7px;border-radius:24px;font-size:14px;font-weight:700}
+#moreBtn[hidden]{display:none}
+#moreBtn::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:-3px 0 0 4px}
+#moreBtn[aria-expanded="true"]::after{transform:rotate(225deg);margin-top:4px}
+footer{font-size:12px;color:var(--muted);margin-top:22px;padding-top:18px;border-top:1px solid var(--edge);gap:4px}
+@media(hover:hover){
+  #weather:hover,.icon-btn:hover,#swapBtn:hover,#moreBtn:hover{background:var(--raised)}
+  #findBtn:hover:not(:active){transform:translateY(-2px);box-shadow:inset 0 1px 0 #ffffff40,0 4px 0 var(--depth),0 14px 38px var(--glow)}
+}
+@media(max-width:1000px){
+  .shell{width:calc(100% - 40px)}
+  main{gap:28px}
+  .route{padding:20px 16px;gap:6px}
+  .board-tab{width:74px;font-size:13px}
+  .board-head h2{font-size:21px}
+  .train-destination{font-size:15px}
+  .departure{gap:8px}
+  .train-icon{width:36px;height:36px}
+}
+@media(max-width:800px){
+  .shell{width:min(510px,calc(100% - 36px))}
+  header{padding:20px 0 26px}
+  #weather{padding-inline:11px}
+  .journey:not(.revealed){margin-bottom:32px}
+  .brand{font-size:22px;gap:8px}
+  .brand img{width:26px;height:17px}
+  .current{font-size:12px;margin-top:3px;gap:6px}
+  .icon-btn,#swapBtn{width:44px;height:44px}
+  main{display:block}
+  .journey{position:static}
+  .route{padding:18px 16px;border-radius:22px}
+  .station strong{font-size:clamp(14px,4vw,17px)}
+  .station small{font-size:12px;margin-bottom:3px}
+  #findBtn{min-height:56px;margin-top:12px;font-size:17px}
+  .find-icon{top:6px;bottom:6px;left:6px}
+  .hero{padding:32px 0 36px}
+  .hero-label{font-size:15px}
+  .outlook{margin-top:20px;padding:10px 14px;gap:11px}
+  .outlook-icon{width:38px;height:38px}
+  .next-time{font-size:clamp(64px,18vw,84px);margin:4px auto 14px}
+  .detail{gap:10px;font-size:14px}
+  .countdown{font-size:14px;padding:7px 12px}
+  .board-head{gap:7px;margin-bottom:10px}
+  .board-tabs{padding:3px}
+  .board-tabs::before{inset:3px 50% 3px 3px}
+  .board-tab{width:70px;min-height:36px}
+  tr{padding:10px 13px 10px 10px;grid-template-columns:38% 1fr 17%;gap:4px}
+  th{font-size:12px}
+  .train-row{border-radius:18px}
+  .departure strong{font-size:18px}
+  .departure small,.train-destination small{font-size:11px}
+  .arrival{font-size:14px}
+  .train-destination{font-size:14px}
+  footer{flex-direction:column;font-size:11px;margin-top:10px}
+}
+@media(max-width:380px){
+  .shell{width:calc(100% - 24px)}
+  .brand{font-size:18px;gap:5px}
+  .brand img{width:22px;height:15px}
+  #weather{padding-inline:8px}
+  #weather span{font-size:14px;gap:3px}
+  .route{padding:16px 12px}
+  .station strong{font-size:14px}
+  .board-head{gap:4px}
+  .board-head h2{font-size:18px}
+  .board-tab{width:60px;font-size:12px}
+  .departure{gap:5px}
+  .train-icon{width:30px;height:30px}
+  .train-icon svg{width:18px;height:18px}
+  tr{padding-inline:7px 10px;grid-template-columns:40% 1fr 18%}
+  .train-destination{font-size:13px}
+  .arrival{font-size:13px}
+  .detail,.countdown{font-size:13px}
+  .outlook{padding:12px 10px;font-size:14px;gap:9px}
+  .outlook-icon{width:34px;height:34px}
+}
+/* Današnja obaveštenja */
+.header-actions,.notice-heading,.notice-filters,.notice-meta,.notice-bottom{display:flex;align-items:center;gap:8px}
+#noticeBtn{position:relative}
+#noticeBadge:not([hidden]){
+  position:absolute;top:-5px;right:-4px;display:grid;place-items:center;
+  padding:0 4px;min-width:20px;height:20px;border-radius:14px;
+  background:var(--active);color:var(--on-active);font-size:11px;font-weight:800;
+}
+html:has(dialog[open]){overflow:hidden}
+#themes{
+  color:var(--ink);background:var(--paper);border:1px solid var(--edge);
+  width:min(408px,calc(100% - 24px));border-radius:26px;
+  padding:20px 16px 10px;max-height:90vh;max-height:90dvh;
+  overflow:auto;overscroll-behavior:contain;box-shadow:0 18px 75px #01082560;
+}
+#themes h2{text-align:center;font-size:22px;letter-spacing:-.045em;margin-bottom:12px}
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.theme-group{display:grid;gap:9px;text-align:center}
+.theme-group h3{color:var(--sub);font-size:14px;font-weight:650;margin:0}
+.swatch{
+  display:flex;align-items:center;gap:10px;position:relative;padding:0 13px;
+  min-height:55px;border-radius:16px;background:linear-gradient(115deg,var(--preview),var(--base));
+  color:#fff;font-weight:720;font-size:15px;box-shadow:inset 0 0 0 1px #ffffff30;
+}
+.swatch::before{content:"";width:21px;height:21px;flex:none;border-radius:50%;background:linear-gradient(130deg,var(--dot),var(--tip));box-shadow:0 2px 8px #0001}
+#lightThemes .swatch{color:#141828;box-shadow:inset 0 0 0 1px #0b1e4926}
+#themes .swatch[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--dot)}
+.swatch[aria-pressed="true"]::after{
+  content:"";width:6px;height:11px;transform:rotate(45deg);margin-left:auto;margin-right:3px;
+  border:solid var(--dot);border-width:0 2px 2px 0;
+}
+.swatch:focus-visible{outline-offset:2px}
+#themeClose{display:block;width:100%;min-height:46px;border-radius:16px;margin-top:6px;font-size:15px;font-weight:700}
+#appInfo{
+  background:var(--paper);color:var(--ink);border:1px solid var(--edge);
+  width:min(380px,calc(100% - 24px));padding:0;border-radius:26px;
+  box-shadow:0 18px 75px #01082560;overflow:hidden;
+}
+#appInfo[open]{animation:openPanel .24s cubic-bezier(.2,.85,.25,1)}
+.info-body{padding:0 18px 20px;display:grid;gap:14px;font-size:15px}
+.info-version{line-height:1.5}
+#updateStatus{color:var(--sub);font-size:14px;min-height:1.4em}
+#updateAppBtn{
+  width:100%;min-height:46px;border-radius:16px;
+  background:var(--active);color:var(--on-active);
+  font-size:15px;font-weight:750;
+}
+#updateAppBtn:disabled{opacity:.6;cursor:default}
+@media(max-width:420px){
+  .swatch{font-size:14px;gap:8px;padding:0 10px}
+  .swatch[aria-pressed="true"]::after{
+    position:absolute;left:17px;top:calc(50% - 7px);width:5px;height:9px;border-color:var(--base);
+  }
+}
+@media(max-width:360px){
+  .swatch[aria-pressed="true"]::after{left:14px;top:calc(50% - 6px);width:4px;height:7px}
+  #themes{padding-inline:12px}
+  .swatch{font-size:13px;gap:6px;padding:0 9px}
+  .swatch::before{width:16px;height:16px}
+}
+@media(max-height:520px){
+  #themes{max-height:96vh;max-height:96dvh;padding-block:10px}
+  #themes h2{margin-bottom:4px}
+  .theme-group{gap:5px}
+  .swatch{min-height:42px}
+  #themeClose{min-height:40px}
+}
+#notices{
+  background:var(--paper);color:var(--ink);border:1px solid var(--edge);
+  width:min(510px,calc(100% - 24px));padding:0;overflow:hidden;
+  max-height:88vh;max-height:min(88dvh,740px);border-radius:26px;
+  box-shadow:0 18px 75px #01082560;
+}
+#notices[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#070a1391;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:fade .22s ease-out}
+.notice-heading,.notice-meta,.notice-bottom{justify-content:space-between}
+.notice-heading{padding:18px 18px 14px}
+.notice-heading h2{font-size:22px;letter-spacing:-.045em}
+#noticeDate,.notice-meta,.notice-bottom{font-size:13px;font-weight:600;color:var(--sub)}
+.notice-filters{border:1px solid var(--edge);background:var(--glass);border-radius:26px;padding:3px;margin:0 16px 8px}
+.notice-filters button{flex:1;font-size:14px;font-weight:750;min-height:38px;border-radius:22px}
+.notice-filters [aria-pressed="true"]{background:var(--active);color:var(--on-active)}
+#noticeList{padding:0 18px;overscroll-behavior:contain;overflow-y:auto;scrollbar-width:thin}
+#noticeList article{padding:14px 0 18px}
+#noticeList article+article,.notice-bottom{border-top:1px solid var(--edge)}
+#notices a{display:inline-flex;align-items:center;gap:4px;color:var(--ink);text-decoration:none;min-height:32px;font-weight:700}
+#notices a:hover{text-decoration:underline}
+#notices a svg{width:16px;height:16px}
+#noticeList h3{font-size:16px;line-height:1.35;margin:6px 0}
+#noticeList p{white-space:pre-line;line-height:1.55;overflow-wrap:anywhere;font-size:15px}
+#noticeList>p{margin:20px 0;color:var(--sub)}
+.notice-bottom{padding:10px 18px;flex-wrap:wrap}
+#noticeRetry{font-weight:700;text-decoration:underline;margin-bottom:16px}
+@media(max-width:380px){
+  .header-actions{gap:4px}
+  .header-actions .icon-btn{width:40px;height:40px}
+  .notice-bottom{font-size:12px;padding-inline:12px}
+}
+@media(min-width:381px) and (max-width:415px){
+  .brand{font-size:20px;gap:6px}
+  .header-actions{gap:6px}
+  .header-actions .icon-btn{width:42px;height:42px}
+}
+@media(max-width:344px){
+  .brand img{display:none}
+  .current{gap:4px;font-size:11px}
+}
+@media(max-height:520px){
+  #notices{max-height:97dvh}
+  .notice-heading,.notice-bottom{padding-block:5px}
+}
+/* Meni stanica */
+#picker{
+  padding:0;width:min(440px,calc(100% - 24px));height:min(660px,86vh);
+  height:min(660px,calc(var(--available,100dvh) - 32px),86dvh);
+  border-radius:26px;color:var(--ink);border:1px solid var(--edge);
+  background:var(--paper);box-shadow:0 18px 75px #01082560;overflow:hidden;
+}
+#picker[open]{display:flex;flex-direction:column}
+#picker .notice-heading{padding:16px 18px 12px}
+#pickerClose{width:40px;height:40px}
+.station-search{
+  display:flex;flex:none;align-items:center;gap:10px;margin:0 16px 10px;
+  border-radius:16px;padding:0 14px;background:var(--glass);border:1px solid var(--edge);
+  color:var(--sub);transition:border-color .2s;
+}
+.station-search:focus-within{border-color:var(--active)}
+.station-search input{
+  border:0;outline:none;min-width:0;flex:1;height:46px;color:var(--ink);padding:0;
+  font:inherit;font-size:16px;background:none;caret-color:var(--active);
+}
+.station-search input::placeholder{color:var(--muted);opacity:1}
+#stops{
+  flex:1;position:relative;overflow-y:auto;overscroll-behavior:contain;
+  padding:0 12px 14px;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;
+}
+#stops h3{margin:0;padding:13px 10px 9px;font-size:13px;font-weight:750;color:var(--active)}
+#stops button{
+  display:flex;width:100%;gap:16px;align-items:center;
+  font-size:16px;font-weight:620;min-height:48px;text-align:left;
+  padding:9px 16px;position:relative;border-radius:14px;
+}
+#stops button[hidden]{display:none}
+#stops button:focus-visible{outline-offset:-2px}
+#stops button::before{
+  content:"";height:8px;width:8px;flex:none;border-radius:50%;background:var(--paper);
+  box-shadow:0 0 0 2px var(--muted),0 0 0 5px var(--paper);
+}
+#stops section{position:relative;isolation:isolate}
+#stops section::before{
+  content:"";position:absolute;top:62px;bottom:24px;left:19px;width:2px;background:var(--muted);opacity:.32;z-index:-1;
+}
+#stops button[aria-pressed="true"]{background:var(--next);color:var(--active);font-weight:780}
+#stops button[aria-pressed="true"]::before{background:var(--active);box-shadow:0 0 0 2px var(--active),0 0 0 5px var(--paper)}
+#stops button[aria-pressed="true"]::after{
+  content:"";flex:none;width:6px;height:12px;margin-left:auto;
+  border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);
+}
+#noStops{margin:auto;text-align:center;color:var(--sub);padding:22px 12px;flex:1}
+#clearStop{font-size:15px;font-weight:720;flex:none;min-height:50px;border-top:1px solid var(--edge);color:var(--active)}
+@media(max-height:520px){
+  #picker .notice-heading{padding-block:4px}
+  .station-search input{height:40px}
+  #clearStop{min-height:40px}
+}
+@media(hover:hover){
+  #stops button:hover,.station:hover{background-color:var(--raised)}
+  .swatch:hover,.icon-btn:hover:not(:active){transform:translateY(-2px)}
+  #findBtn:hover:not(:active) .find-icon{transform:translateX(3px)}
+}
+/* Pokret prati radnju, bez ponovnog animiranja pri proveri vremena. */
+@keyframes fade{from{opacity:0}}
+@keyframes openPanel{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@keyframes shine{from{transform:translateX(-110%) skew(-18deg)}to{transform:translateX(110%) skew(-18deg)}}
+#themes[open],#picker[open],#notices[open],#appInfo[open]{animation:openPanel .28s cubic-bezier(.2,.85,.25,1)}
+#themes[open] .swatch{animation:appear .32s backwards}
+header{animation:appear .4s ease-out}
+.search-title{animation:appear .46s ease-out backwards}
+.route{animation:appear .48s .05s ease-out backwards}
+#findBtn.seeking::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff4,transparent);animation:shine .62s both;pointer-events:none}
+.find-icon,#moreBtn::after{transition:transform .3s}
+.next-row .train-icon{background:linear-gradient(120deg,var(--active),var(--end))}
+.next-row,[data-theme="light"] .next-row{border-color:var(--glow)}
+#picker,#notices,#themes,#appInfo{background-image:radial-gradient(ellipse 100% 180px at 70% -80px,var(--glow),transparent)}
+/* Celodnevni pregled */
+#fullPlan{
+  display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;
+  margin-top:16px;text-decoration:none;font-size:16px;font-weight:730;color:var(--ink);
+  background:var(--glass);border:1px solid var(--edge);border-radius:28px;
+  transition:background-color .2s,transform .2s;-webkit-tap-highlight-color:transparent;
+}
+#fullPlan svg,#chooseDay svg{color:var(--active)}
+#fullPlan:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){#fullPlan:active{transform:none}}
+#fullPlan:focus-visible,.trip summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.plan-nav,#planControls,#planResults,.planning :is(header,.search-title,#findBtn,#fullPlan,#weekendWarning,#hero,.board){display:none}
+.planning #planControls,.planning #planResults{display:block;min-width:0}
+.planning .journey{margin:0}
+@media(max-height:450px){.planning .journey{position:static}}
+.planning .plan-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:26px 0}
+#planTitle{font-size:clamp(21px,4vw,28px);letter-spacing:-.05em;outline:none}
+#planReset{justify-self:end;min-height:44px;font-size:14px;font-weight:700;color:var(--active)}
+.week,#periods,.trip,.no-trip{
+  border:1px solid var(--edge);background:var(--glass);border-radius:22px;
+}
+.week{padding:6px 10px 12px;margin:14px 0}
+.date-bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}
+.date-bar button{min-height:44px;border-radius:22px}
+.date-bar :disabled,#calToday:disabled{opacity:.35;cursor:default}
+.prev::before,.next::before,#chooseDay::after,.trip summary::after{
+  content:"";display:inline-block;width:8px;height:8px;transform:rotate(45deg);
+  border:solid currentColor;border-width:0 2px 2px 0;
+}
+.prev::before{transform:rotate(135deg)}
+.next::before{transform:rotate(-45deg)}
+#chooseDay{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:750;font-size:16px}
+#chooseDay svg{width:19px;height:19px}
+#chooseDay::after{width:6px;height:6px;margin-bottom:4px;color:var(--sub)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.days button:disabled{opacity:.32;cursor:default}
+.days button{font-variant-numeric:tabular-nums;font-size:16px;font-weight:770;border-radius:16px;position:relative}
+#weekDays{margin-top:6px}
+#weekDays button{padding:8px 0}
+.days small{display:block;font-weight:600;font-size:12px;color:var(--sub);margin-bottom:3px}
+.days button[aria-pressed="true"],#periods button[aria-pressed="true"]{background:var(--active);color:var(--on-active)}
+.days button[aria-pressed="true"] small{color:inherit}
+.days [aria-current="date"]:not([aria-pressed="true"])::after{
+  content:"";position:absolute;bottom:4px;left:calc(50% - 2px);width:4px;height:4px;background:var(--active);border-radius:50%;
+}
+#periods{display:flex;padding:4px;border-radius:28px}
+#periods button{min-height:40px;flex:1;border-radius:24px;font-size:14px;font-weight:700;transition:background-color .2s,color .2s}
+#calendar{
+  width:min(394px,calc(100% - 24px));padding:14px;border-radius:24px;
+  color:var(--ink);background:var(--paper);border:1px solid var(--edge);
+  max-height:92vh;max-height:92dvh;overscroll-behavior:contain;
+}
+#calendar[open]{animation:openPanel .24s ease-out}
+#calendarTitle{font-size:18px;letter-spacing:-.04em}
+#monthDays{margin:14px 0;gap:4px 2px}
+#monthDays button{min-height:44px;font-size:15px}
+.cal-actions{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--edge);padding-top:10px}
+.cal-actions button{min-height:44px;padding:0 14px;font-weight:700}
+#calToday{color:var(--active)}
+.plan-summary,.trip-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plan-summary{margin:0 2px 14px}
+#tripCount{font-size:24px;letter-spacing:-.045em}
+#serviceType{color:var(--sub);font-size:14px;font-weight:600}
+.trip{border-radius:19px;margin-bottom:8px;background:var(--row)}
+.trip summary{
+  list-style:none;display:grid;align-items:center;grid-template-columns:1fr auto 12px;
+  gap:16px;border-radius:inherit;padding:14px 18px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.trip summary::-webkit-details-marker{display:none}
+.trip summary::after{width:7px;height:7px;margin-bottom:4px;color:var(--sub);transition:transform .22s}
+.trip[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.trip[open]{background:var(--glass);border-color:var(--glow)}
+.trip-path{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;line-height:22px;font-size:16px;font-weight:700;letter-spacing:-.03em}
+.trip-path time{font-variant-numeric:tabular-nums;color:var(--sub);font-weight:600}
+.trip-path time:first-child{font-size:20px;color:var(--ink);letter-spacing:-.04em;font-weight:800}
+.trip-path span{padding-left:19px;position:relative}
+.trip-path span::before,.stop-list li::before{
+  content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;border:2px solid var(--active);
+}
+.trip-path span:first-of-type::before{background:var(--active)}
+.trip-path span:first-of-type::after{
+  content:"";position:absolute;width:2px;top:18px;bottom:-9px;left:4px;background:var(--active);opacity:.55;
+}
+.trip-meta{display:grid;gap:4px;justify-items:end;font-size:13px;font-weight:550;color:var(--sub)}
+.trip-meta strong{font-size:14px;color:var(--ink)}
+.trip-info{margin:0 18px;border-top:1px solid var(--edge);padding:14px 0}
+.trip[open] .trip-info{animation:appear .22s ease-out}
+.trip-head{font-size:14px;font-weight:750;letter-spacing:-.02em;margin:0 0 10px}
+.stop-list{margin:0;padding:0;list-style:none;color:var(--sub);font-size:14px}
+.stop-list li{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0 7px 20px}
+.stop-list li::before{top:calc(50% - 5px);border-color:currentColor;opacity:.55}
+.stop-list li:not(:last-child)::after{content:"";position:absolute;left:4px;top:calc(50% + 7px);height:calc(100% - 14px);width:2px;background:currentColor;opacity:.25}
+.stop-list .endpoint{color:var(--active);font-weight:760}
+.stop-list .endpoint::before{background:currentColor;opacity:1}
+.stop-list time{text-align:right;font-variant-numeric:tabular-nums}
+.no-trip{text-align:center;color:var(--sub);padding:24px 15px;font-size:15px}
+.no-trip button{display:block;margin:10px auto 0;font-weight:700;color:var(--active);min-height:44px}
+#toTop:not([hidden]){
+  position:fixed;z-index:2;right:max(16px,calc((100% - 1170px)/2));bottom:max(20px,env(safe-area-inset-bottom));
+  background:var(--active);color:var(--on-active);box-shadow:0 4px 24px #09152538;animation:appear .2s;
+}
+@media(hover:hover){
+  #fullPlan:hover,.trip summary:hover,.days button:enabled:not([aria-pressed="true"]):hover,.date-bar button:enabled:hover{background:var(--raised)}
+}
+@media(max-width:800px){
+  .planning .plan-nav{padding:14px 0 16px}
+  .planning .route{padding-block:12px}
+  #planResults{margin-top:22px}
+  .plan-summary{margin-bottom:10px}
+  #tripCount{font-size:20px}
+  .week{margin:10px 0}
+  #fullPlan{min-height:48px;font-size:15px}
+}
+@media(max-width:500px),(min-width:801px) and (max-width:1020px){
+  .trip summary{gap:11px;padding:12px}
+  .trip-path{font-size:14px;column-gap:10px}
+  .trip-path time:first-child{font-size:18px}
+  .trip-meta,#serviceType{font-size:12px}
+  .trip-meta strong,#periods button{font-size:13px}
+  .trip-info{margin:0 12px}
+  .week{padding:4px 6px 8px}
+  #weekDays{margin-top:1px}
+  #weekDays button{padding:6px 0}
+}
+@media(max-width:380px){
+  #planTitle{font-size:19px}
+  #planReset,#periods button{font-size:12px}
+  #chooseDay{gap:6px;font-size:14px}
+  #chooseDay svg{width:17px}
+  .days{gap:1px}
+  .days small{font-size:11px}
+  .trip summary{gap:8px;padding-inline:10px}
+  .trip-meta,.trip-meta strong{font-size:11px}
+  .trip-path{font-size:13px;column-gap:7px}
+  .trip-path span{padding-left:15px}
+  .stop-list{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  button:active,#findBtn:active,#findBtn:hover:not(:active) .find-icon{transform:none}
+  .hero.emphasis :is(.next-time,.empty-hero){outline:2px solid var(--focus);outline-offset:-2px;border-radius:18px}
+}
+</style>
+<script>
+// Primenjujemo temu pre prvog prikaza stranice.
+const themeKey='kadcemivoz.tema';
+// Zadržavamo ključeve ranijih tema da bi se sačuvao izbor na uređaju.
+const palettes=[
+  // Tamne palete
+  {id:'dark',name:'Plava',mode:'dark',paper:'#091525',ink:'#f2faff',sub:'#cfdeed',muted:'#bbcee1',
+    active:'#74edeb',end:'#82bdff',depth:'#4389a7',preview:'#154964',glows:'#0d6a8b9c #40489c80 #147c7859'},
+  {id:'dark-zelena',name:'Zelena',mode:'dark',paper:'#0b1918',ink:'#f3fff8',sub:'#c8e4d9',muted:'#b3cebf',
+    active:'#a9ee9c',end:'#55ddba',depth:'#367d69',preview:'#155142',glows:'#16815c80 #38663a85 #23756664'},
+  {id:'dark-crvena',name:'Narandžasta',mode:'dark',paper:'#201713',ink:'#fff7ed',sub:'#f0ddcb',muted:'#dec6b6',
+    active:'#ffda85',end:'#ff9a62',depth:'#a15838',preview:'#603923',glows:'#9a52257a #95393d66 #99683e50'},
+  {id:'dark-roze',name:'Roze',mode:'dark',paper:'#221324',ink:'#fff6f7',sub:'#f2d7e1',muted:'#e3c0d2',
+    active:'#ffb89d',end:'#ff86aa',depth:'#a45574',preview:'#692f48',glows:'#ac445672 #70389975 #aa593f52'},
+  {id:'dark-ljubicasta',name:'Ljubičasta',mode:'dark',paper:'#15132d',ink:'#faf8ff',sub:'#e0ddf9',muted:'#c8c5e8',
+    active:'#d9bbff',end:'#a2afff',depth:'#7164ad',preview:'#4d3b87',glows:'#7641be8f #264da28a #7040ac5e'},
+  {id:'dark-zuta',name:'Žuta',mode:'dark',paper:'#171506',ink:'#fffef2',sub:'#ebe5c2',muted:'#d9d2ad',
+    active:'#ffe600',end:'#ffc700',depth:'#9e8a00',preview:'#574e00',glows:'#ffe60059 #ffaa0040 #e6cf0038'},
+  // Svetle palete
+  {id:'light',name:'Plava',mode:'light',paper:'#f2f9ff',ink:'#102b48',sub:'#324f6d',muted:'#405d76',
+    active:'#0759ab',end:'#006e83',depth:'#064471',preview:'#b9ebf8',glows:'#80caff78 #9ea8fa51 #66dfc975'},
+  {id:'light-zelena',name:'Zelena',mode:'light',paper:'#f1faf4',ink:'#10362b',sub:'#305647',muted:'#3c6151',
+    active:'#00684d',end:'#257340',depth:'#004332',preview:'#c5f3d3',glows:'#70dab271 #b5da7980 #9be0cb6d'},
+  {id:'light-crvena',name:'Narandžasta',mode:'light',paper:'#fff9ef',ink:'#402516',sub:'#65472e',muted:'#765339',
+    active:'#a64112',end:'#8c5211',depth:'#71300f',preview:'#ffe0ac',glows:'#f6c57282 #ffb19270 #ffdc9270'},
+  {id:'light-roze',name:'Roze',mode:'light',paper:'#fff6f4',ink:'#421829',sub:'#6e3a4a',muted:'#784457',
+    active:'#b32c52',end:'#b43c2c',depth:'#7f193b',preview:'#ffd0cd',glows:'#ff9c9480 #f9a0ca5b #ffb99071'},
+  {id:'light-ljubicasta',name:'Ljubičasta',mode:'light',paper:'#f7f5ff',ink:'#2b2352',sub:'#514572',muted:'#5a517c',
+    active:'#683bbd',end:'#4845b8',depth:'#41258c',preview:'#ddcdff',glows:'#c499ff83 #88b4ff68 #eea5ed57'},
+  {id:'light-zuta',name:'Žuta',mode:'light',paper:'#fffdf0',ink:'#1f1b00',sub:'#4f4715',muted:'#665c20',
+    active:'#ffe600',end:'#ffd000',depth:'#b8a200',preview:'#fff078',glows:'#ffe60070 #ffd00050 #fff28060',onActive:'#1f1b00'}
+];
+function paletteById(id){return palettes.find(p=>p.id===id);}
+function readTheme(){
+  let saved;
+  try{saved=localStorage.getItem(themeKey)}catch{}
+  if(paletteById(saved))return saved;
+  try{
+    saved=document.cookie.split(/;\s*/).find(entry=>entry.startsWith(themeKey+'='))?.split('=')[1];
+  }catch{}
+  return paletteById(saved)?.id||document.documentElement.dataset.palette||'dark';
+}
+function saveTheme(theme){
+  try{
+    const path=new URL('.',location.href).pathname;
+    document.cookie=`${themeKey}=${theme}; Path=${path}; Max-Age=31536000; SameSite=Lax; Secure`;
+  }catch{}
+  try{localStorage.setItem(themeKey,theme)}catch{}
+}
+function applyTheme(id=readTheme()){
+  const theme=paletteById(id)||palettes[0];
+  const root=document.documentElement;
+  root.dataset.theme=theme.mode;
+  root.dataset.palette=theme.id;
+  for(const key of ['paper','ink','sub','muted','active','end','depth']){
+    root.style.setProperty('--'+key,theme[key]);
+  }
+  root.style.setProperty('--on-active',theme.onActive||(theme.mode==='dark'?theme.paper:'#fff'));
+  root.style.setProperty('--glow',theme.active+'38');
+  root.style.setProperty('--pulse',theme.active+'73');
+  theme.glows.split(' ').forEach((color,i)=>root.style.setProperty('--g'+(i+1),color));
+document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+    meta.content = theme.paper;
+  });
+  const button=document.getElementById('themeBtn');
+  if(button){
+    button.title='Izaberi temu · '+theme.name+(theme.mode==='dark'?' (tamna)':' (svetla)');
+    button.setAttribute('aria-label',button.title);
+    for(const option of document.querySelectorAll('#themes .swatch')){
+      option.setAttribute('aria-pressed',String(option.value===theme.id));
+    }
+  }
+}
+applyTheme();
+</script>
+</head>
+<body>
+<!--
+Tabler Icons v3.31.0 · https://tabler.io/icons
+MIT License
+
+Copyright (c) 2020-2024 Paweł Kuna
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Zastava Srbije · https://flagcdn.com/w80/rs.png
+-->
+<div class="ambient" aria-hidden="true"></div>
+<div class="shell">
+<header>
+  <div class="header-actions">
+    <button class="icon-btn" id="themeBtn" aria-label="Izaberi temu" aria-haspopup="dialog" aria-controls="themes"><svg aria-hidden="true" class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /></svg><svg aria-hidden="true" class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" /></svg></button>
+    <button id="noticeBtn" class="icon-btn" title="Današnja obaveštenja" aria-label="Današnja obaveštenja" aria-haspopup="dialog" aria-controls="notices">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></svg><span id="noticeBadge" aria-hidden="true" hidden></span>
+    </button>
+  </div>
+  <div class="identity">
+    <h1 class="brand">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAA1CAMAAADh9px2AAAA2FBMVEXGNjzv7+77+vrc1NLCz9zi3Nvm4+L///8MQHaXOEu+aCjMe3wNQXduU3Hz8/PZx8bNb3HANDfWpCvl09LOr6/DkSeEUWrKYGK/cyXeubjAXizCWFbPiYu9QDHRoaK9fR+sTVnUz8zix8a8aWvQhILWlJW/P0DCTi7AfXfx2tvenqDETlHQkSj57u3KiEXFkZLFRkvIPELAgEa/c1WldCPaqqvNgyjAeDjUu3iHWHC9hofIpmrCm0j14+TKcyq2jS18YzvMq4PNsGm+qItlcV2xOT2dfGGgMT6g9kFxAAACiUlEQVRYw+3V2XKbMBQGYElEUgItiMVlh7AaDI53O/ESZ+/7v1FFe+l0xq7oXf4ZpOGCbw46EgDwlf+aYd+e3LP48+mmP0wvq+rj7aOqGr0Prly87jaycx97m93zohT2qt3xJQRAvnd4qS/7XS5YZbkLvc6S/wyyvvcFK3zmxl4HniED/bjXvWfRl17EtjyQg3i5zr3YsZ25cIuX83jpbOQjv5bxYine6DCWjbUxMFo+OnEP21uXB12Ov8dlHxvx6Wh4hvFm8HHwdNmjNye57XI3n9914ZPf3d+cG3B9ku+zWTMtFykDsxlzF+W0mc0evl2fmc9AwMbs0XhVU+CqlrH21Rz8EAKn6lgPvc0YTmu08UJgIl8MLKjqg9BzaYRMbwimEI3EwFRFJm/XiGLq8tmlai0GQojhCDQEqpDYIFAxVMXAJCEEVROrS5QhTJJErMupJGE8aYJMVQK/wliSNGFQ0raZoiAlYJmmSVgYxETbsoKDRZBpXYliayjxNZS2LM9RkSuVREgiCKYJgdhCiFJ+WZJKJCwGuilUzUmxWiF3VWw1FZqmGBiZHMyUSEF5FNymHHTFwABDGEVZ0HW5mkQQmoJHjxEIFS1TGAczK+cHJxADbUIsV3PfbaS8W5IWYaI8XJ8NXp3EYrXrv2irbGJNtpF2769MJbo6N4CeBDFmPzo+mCQ4sYDvOA1jNT03n4BUkdvW0wE/LxjrYLhuHZsKgbXsDI2hjiW+o8vQ4D/pVAykufzYtgrBkJCibdfyBQV+DiKmx8Nc03CiFeEgtMeiIB0zOaxNExNyKB/tAxUGKRo1Lv9CEHPlF5fU91eQ0sOosW17WtSU9gN2Zn2gFwfQnvMFfoH/kF/Ap4ldguVJSAAAAABJRU5ErkJggg==" width="30" height="20" alt="">
+      BG:Voz
+      <button id="infoBtn" class="info-badge" title="O aplikaciji i ažuriranje" aria-label="O aplikaciji i ažuriranje" aria-haspopup="dialog" aria-controls="appInfo">i</button>
+    </h1>
+    <div class="current"><span id="dateDisplay"></span><span aria-hidden="true">·</span><span id="clock">--:--</span></div>
+  </div>
+  <a id="weather" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden>
+    <span><svg id="weatherIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg><strong id="temperature"></strong></span>
+  </a>
+</header>
+<div class="plan-nav">
+  <button id="backHome" class="icon-btn" aria-label="Nazad na početnu stranicu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+  </button>
+  <h1 id="planTitle" tabindex="-1">Ceo red vožnje</h1>
+  <button id="planReset" hidden>Poništi</button>
+</div>
+<main class="choosing">
+  <section class="journey" aria-label="Smer i sledeći polazak">
+    <h2 class="search-title">Red vožnje BG:Voza</h2>
+    <div class="route">
+      <button class="station" id="fromSelect" aria-haspopup="dialog" aria-controls="picker" aria-expanded="false">
+        <small>Polazak</small>
+        <strong id="fromName">Izaberi stanicu</strong>
+      </button>
+      <button disabled id="swapBtn" aria-label="Zameni smer" title="Zameni smer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7l-18 0" /><path d="M18 10l3 -3l-3 -3" /><path d="M6 20l-3 -3l3 -3" /><path d="M3 17l18 0" /></svg></button>
+      <button class="station" id="toSelect" aria-haspopup="dialog" aria-controls="picker" aria-expanded="false">
+        <small>Odredište</small>
+        <strong id="toName">Izaberi stanicu</strong>
+      </button>
+    </div>
+    <button id="findBtn" aria-controls="hero" aria-expanded="false"><span class="find-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14" /><path d="M18 13l-6 6" /><path d="M6 13l6 6" /></svg></span>Kada dolazi naredni voz?</button>
+    <a id="fullPlan" href="#raspored">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg>
+      Ceo red vožnje
+    </a>
+    <div id="planControls">
+      <div class="week">
+        <div class="date-bar">
+          <button class="prev" id="prevWeek" aria-label="Prethodna nedelja"></button>
+          <button id="chooseDay" aria-haspopup="dialog" aria-controls="calendar">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg>
+            <span id="selectedDate"></span>
+          </button>
+          <button class="next" id="nextWeek" aria-label="Sledeća nedelja"></button>
+        </div>
+        <div id="weekDays" class="days" role="group" aria-label="Dan putovanja"></div>
+      </div>
+      <div id="periods" role="group" aria-label="Vreme polaska">
+        <button value="sve" aria-pressed="true">Ceo dan</button>
+        <button value="jutro" aria-pressed="false">Do 12 h</button>
+        <button value="popodne" aria-pressed="false">12–18 h</button>
+        <button value="vece" aria-pressed="false">Od 18 h</button>
+      </div>
+    </div>
+    <div id="weekendWarning" class="warning" role="status"></div>
+    <div class="hero" id="hero" hidden tabindex="-1" role="group" aria-labelledby="nextLabel"></div>
+  </section>
+  <section class="board" aria-labelledby="boardTitle">
+    <div class="board-head">
+      <h2 id="boardTitle">Red vožnje</h2>
+      <div class="board-tabs" role="group" aria-label="Prikaz polazaka">
+        <button id="upcomingBtn" class="board-tab" aria-pressed="true">Naredni</button>
+        <button id="pastBtn" class="board-tab" aria-pressed="false">Prošli</button>
+      </div>
+      <button class="icon-btn" id="refreshBtn" title="Osveži polaske" aria-label="Osveži polaske"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></svg></button>
+    </div>
+    <table aria-labelledby="boardTitle">
+      <thead><tr><th scope="col">Polazak</th><th scope="col">Krajnja stanica</th><th scope="col" id="arrivalLabel">Dolazak</th></tr></thead>
+      <tbody id="trainList"></tbody>
+    </table>
+    <div class="board-actions">
+      <button id="moreBtn" aria-controls="trainList" hidden>Prikaži sve polaske</button>
+    </div>
+  </section>
+  <section id="planResults" aria-labelledby="tripCount">
+    <div class="plan-summary" role="status" aria-atomic="true">
+      <h2 id="tripCount"></h2>
+      <span id="serviceType"></span>
+    </div>
+    <div id="trips"></div>
+    <button id="toTop" class="icon-btn" aria-label="Nazad na izbor datuma i stanica" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+    </button>
+  </section>
+</main>
+<footer><span>Dumbelovic03 - NN v2.0 </span></footer>
+</div>
+<dialog id="calendar" aria-labelledby="calendarTitle">
+  <div class="date-bar">
+    <button class="prev" id="prevMonth" aria-label="Prethodni mesec"></button>
+    <h2 id="calendarTitle" aria-live="polite"></h2>
+    <button class="next" id="nextMonth" aria-label="Sledeći mesec"></button>
+  </div>
+  <div id="monthDays" class="days"></div>
+  <div class="cal-actions">
+    <button id="calToday">Danas</button>
+    <button id="calClose">Zatvori</button>
+  </div>
+</dialog>
+<dialog id="picker" aria-labelledby="pickerTitle">
+  <div class="notice-heading">
+    <h2 id="pickerTitle">Polazna stanica</h2>
+    <button class="icon-btn" id="pickerClose" aria-label="Zatvori" autofocus>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <label class="station-search">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input id="stationQuery" placeholder="Pretraži stanice" type="text" inputmode="search" enterkeyhint="search" aria-label="Pretraži stanice" autocomplete="off" autocapitalize="none" spellcheck="false" aria-controls="stops">
+  </label>
+  <div id="stops"></div>
+  <p id="noStops" role="status" hidden>Nema stanica za ovu pretragu.</p>
+  <button id="clearStop" hidden>Ukloni izbor</button>
+</dialog>
+<dialog id="themes" aria-labelledby="themesTitle">
+  <h2 id="themesTitle">Izaberi temu</h2>
+  <div class="theme-grid">
+    <div id="darkThemes" class="theme-group" role="group" aria-labelledby="darkHeading"><h3 id="darkHeading">Tamne</h3></div>
+    <div id="lightThemes" class="theme-group" role="group" aria-labelledby="lightHeading"><h3 id="lightHeading">Svetle</h3></div>
+  </div>
+  <button id="themeClose">Zatvori</button>
+</dialog>
+<dialog id="appInfo" aria-labelledby="appInfoTitle">
+  <div class="notice-heading">
+    <h2 id="appInfoTitle">O aplikaciji</h2>
+    <button id="appInfoClose" class="icon-btn" aria-label="Zatvori" autofocus>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <div class="info-body">
+    <p class="info-version"><strong>BG:Voz — Red vožnje</strong><br>Verzija: <span id="appVersion">2.0</span></p>
+    <p id="updateStatus" role="status">Proveri da li postoji novija verzija aplikacije i reda vožnje.</p>
+    <button id="updateAppBtn">Proveri ažuriranja</button>
+  </div>
+</dialog>
+<dialog id="notices" aria-labelledby="noticeTitle">
+  <div class="notice-heading">
+    <div><h2 id="noticeTitle">Obaveštenja</h2><p id="noticeDate"></p></div>
+    <button id="noticeClose" class="icon-btn" aria-label="Zatvori" autofocus><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg></button>
+  </div>
+  <div class="notice-filters" role="group" aria-label="Prikaži obaveštenja">
+    <button id="noticeBG" aria-pressed="true">BG:Voz</button>
+    <button id="noticeAll" aria-pressed="false">Sva</button>
+  </div>
+  <div id="noticeList" tabindex="0" role="region" aria-label="Današnje objave"></div>
+  <div class="notice-bottom">
+    <span id="noticeUpdated" role="status"></span>
+    <a href="https://w3.srbvoz.rs/redvoznje/" target="_blank" rel="noopener noreferrer">Zvanični red vožnje <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" /></svg></a>
+  </div>
+</dialog>
+<template id="noticeArticle">
+  <article>
+    <div class="notice-meta"><time></time><a target="_blank" rel="noopener noreferrer">Izvor <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" /></svg></a></div>
+    <h3></h3>
+    <p></p>
+  </article>
+</template>
+<script>
+
+// Stanice sa planiranim stajanjem i približne koordinate za prognozu.
+const stations={
+  bat:{name:'Batajnica',lat:44.9,lon:20.27},
+  kam:{name:'Kamendin',lat:44.88,lon:20.315},
+  zp:{name:'Zemunsko polje',lat:44.873,lon:20.336},
+  alt:{name:'Altina',lat:44.861,lon:20.355},
+  zem:{name:'Zemun',lat:44.844,lon:20.379},
+  tos:{name:'Tošin bunar',lat:44.819,lon:20.396},
+  bg:{name:'Beograd Centar',lat:44.794,lon:20.453},
+  laz:{name:'Lazarevac',lat:44.384,lon:20.25},
+  vre:{name:'Vreoci',lat:44.436,lon:20.275},
+  ste:{name:'Stepojevac',lat:44.513,lon:20.29},
+  les:{name:'Leskovac Kolubarski',lat:44.47,lon:20.317},
+  vel:{name:'Veliki Borak',lat:44.53,lon:20.368},
+  bar:{name:'Barajevo centar',lat:44.578,lon:20.416},
+  bau:{name:'Barajevo ukrsnica',lat:44.599,lon:20.421},
+  bel:{name:'Bela Reka',lat:44.637,lon:20.441},
+  res:{name:'Resnik',lat:44.7,lon:20.46},
+  kij:{name:'Kijevo',lat:44.72,lon:20.443},
+  kne:{name:'Kneževac',lat:44.737,lon:20.437},
+  rak:{name:'Rakovica',lat:44.751,lon:20.447},
+  kar:{name:'Karađorđev park',lat:44.797,lon:20.466},
+  vuk:{name:'Vukov spomenik',lat:44.805,lon:20.48},
+  pan:{name:'Pančevački most',lat:44.817,lon:20.494},
+  km:{name:'Krnjača most',lat:44.838,lon:20.489},
+  kr:{name:'Krnjača ukrsnica',lat:44.854,lon:20.5},
+  seb:{name:'Sebeš',lat:44.865,lon:20.521},
+  ovc:{name:'Ovča',lat:44.886,lon:20.542},
+};
+
+// Redosled iz tabela Batajnica – Ovča i Lazarevac – Resnik – Ovča.
+// Zajednička stajanja se nude samo jednom.
+const viaZemun=['bat','kam','zp','alt','zem','tos','bg'];
+const viaResnik=['laz','vre','ste','les','vel','bar','bau','bel','res','kij','kne','rak'];
+const toOvca=['kar','vuk','pan','km','kr','seb','ovc'];
+
+// BG:Voz 2026/2027. Stanice su navedene po redosledu vožnje.
+// Dva vremena znače dolazak/polazak. wOff označava izuzetak vikendom i praznicima.
+// Voz 8340 je prikazan u obe tabele PDF-a, ovde je unet jednom sa svim stajanjima.
+const timetable=[
+  {number:'8001',wOff:false,stops:{bat:'05:39',kam:'05:43',zp:'05:46',alt:'05:48',zem:'05:52',tos:'05:56',bg:'06:05/06:06',kar:'06:09',vuk:'06:13',pan:'06:16',km:'06:20',kr:'06:23',seb:'06:25',ovc:'06:28'}},
+  {number:'8003',wOff:true,stops:{bat:'06:12',kam:'06:16',zp:'06:19',alt:'06:21',zem:'06:25',tos:'06:29',bg:'06:38/06:39',kar:'06:42',vuk:'06:46',pan:'06:49',km:'06:53',kr:'06:56',seb:'06:58',ovc:'07:01'}},
+  {number:'8005',wOff:false,stops:{bat:'06:40',kam:'06:45',zp:'06:47',alt:'06:49',zem:'06:53',tos:'06:57',bg:'07:07/07:08',kar:'07:12',vuk:'07:15',pan:'07:20',km:'07:24',kr:'07:26',seb:'07:29',ovc:'07:32'}},
+  {number:'8007',wOff:true,stops:{bat:'07:12',kam:'07:16',zp:'07:19',alt:'07:21',zem:'07:25',tos:'07:29',bg:'07:38/07:39',kar:'07:42',vuk:'07:46',pan:'07:49',km:'07:53',kr:'07:56',seb:'07:58',ovc:'08:01'}},
+  {number:'8009',wOff:false,stops:{bat:'07:46',kam:'07:50',zp:'07:53',alt:'07:55',zem:'07:58',tos:'08:02',bg:'08:10/08:11',kar:'08:14',vuk:'08:17',pan:'08:21',km:'08:25',kr:'08:28',seb:'08:30',ovc:'08:33'}},
+  {number:'8011',wOff:true,stops:{bg:'08:36',kar:'08:39',vuk:'08:42',pan:'08:45',km:'08:49',kr:'08:52',seb:'08:54',ovc:'08:58'}},
+  {number:'8013',wOff:false,stops:{bat:'09:40',kam:'09:45',zp:'09:47',alt:'09:49',zem:'09:53',tos:'09:57',bg:'10:06/10:07',kar:'10:10',vuk:'10:13',pan:'10:17',km:'10:21',kr:'10:23',seb:'10:26',ovc:'10:29'}},
+  {number:'8015',wOff:true,stops:{bat:'09:56',kam:'10:00',zp:'10:03',alt:'10:05',zem:'10:09',tos:'10:13',bg:'10:22/10:23',kar:'10:26',vuk:'10:29',pan:'10:33',km:'10:37',kr:'10:39',seb:'10:42',ovc:'10:45'}},
+  {number:'8017',wOff:false,stops:{bat:'10:15',kam:'10:19',zp:'10:22',alt:'10:24',zem:'10:28',tos:'10:32',bg:'10:40/10:41',kar:'10:44',vuk:'10:47',pan:'10:51',km:'10:55',kr:'10:57',seb:'11:00',ovc:'11:03'}},
+  {number:'8019',wOff:false,stops:{bat:'11:11',kam:'11:15',zp:'11:18',alt:'11:20',zem:'11:24',tos:'11:28',bg:'11:37/11:38',kar:'11:41',vuk:'11:45',pan:'11:48',km:'11:52',kr:'11:55',seb:'11:57',ovc:'12:00'}},
+  {number:'8021',wOff:false,stops:{bat:'11:44',kam:'11:48',zp:'11:51',alt:'11:53',zem:'11:57',tos:'12:01',bg:'12:10/12:11',kar:'12:14',vuk:'12:18',pan:'12:21',km:'12:25',kr:'12:28',seb:'12:31',ovc:'12:34'}},
+  {number:'8023',wOff:false,stops:{bat:'13:11',kam:'13:15',zp:'13:18',alt:'13:20',zem:'13:24',tos:'13:28',bg:'13:37/13:38',kar:'13:41',vuk:'13:45',pan:'13:48',km:'13:52',kr:'13:55',seb:'13:58',ovc:'14:01'}},
+  {number:'8025',wOff:false,stops:{bat:'13:42',kam:'13:46',zp:'13:49',alt:'13:51',zem:'13:55',tos:'13:59',bg:'14:08/14:09',kar:'14:12',vuk:'14:16',pan:'14:19',km:'14:23',kr:'14:26',seb:'14:28',ovc:'14:31'}},
+  {number:'8027',wOff:true,stops:{bat:'14:41',kam:'14:45',zp:'14:48',alt:'14:50',zem:'14:54',tos:'14:58',bg:'15:07/15:08',kar:'15:11',vuk:'15:14',pan:'15:17',km:'15:21',kr:'15:24',seb:'15:26',ovc:'15:29'}},
+  {number:'8029',wOff:false,stops:{bat:'15:11',kam:'15:15',zp:'15:18',alt:'15:20',zem:'15:24',tos:'15:28',bg:'15:37/15:38',kar:'15:41',vuk:'15:45',pan:'15:48',km:'15:52',kr:'15:55',seb:'15:57',ovc:'16:00'}},
+  {number:'8031',wOff:true,stops:{bat:'15:42',kam:'15:46',zp:'15:49',alt:'15:51',zem:'15:55',tos:'15:59',bg:'16:08/16:09',kar:'16:12',vuk:'16:16',pan:'16:19',km:'16:23',kr:'16:26',seb:'16:28',ovc:'16:31'}},
+  {number:'8033',wOff:false,stops:{bat:'16:11',kam:'16:15',zp:'16:18',alt:'16:20',zem:'16:24',tos:'16:28',bg:'16:35/16:37',kar:'16:40',vuk:'16:43',pan:'16:46',km:'16:50',kr:'16:53',seb:'16:55',ovc:'16:59'}},
+  {number:'8035',wOff:true,stops:{bat:'16:44',kam:'16:48',zp:'16:51',alt:'16:53',zem:'16:57',tos:'17:01',bg:'17:10/17:11',kar:'17:14',vuk:'17:18',pan:'17:21',km:'17:25',kr:'17:28',seb:'17:30',ovc:'17:33'}},
+  {number:'8037',wOff:false,stops:{bat:'17:27',kam:'17:30',zp:'17:32',alt:'17:34',zem:'17:38',tos:'17:41',bg:'17:50/17:51',kar:'17:54',vuk:'17:57',pan:'18:01',km:'18:05',kr:'18:07',seb:'18:10',ovc:'18:13'}},
+  {number:'8039',wOff:false,stops:{bat:'18:12',kam:'18:16',zp:'18:19',alt:'18:21',zem:'18:25',tos:'18:29',bg:'18:38/18:39',kar:'18:42',vuk:'18:45',pan:'18:48',km:'18:52',kr:'18:54',seb:'18:57',ovc:'19:00'}},
+  {number:'8041',wOff:false,stops:{bat:'18:47',kam:'18:51',zp:'18:54',alt:'18:56',zem:'18:59',tos:'19:03',bg:'19:10/19:11',kar:'19:14',vuk:'19:17',pan:'19:21',km:'19:25',kr:'19:27',seb:'19:30',ovc:'19:33'}},
+  {number:'8043',wOff:true,stops:{bat:'19:11',kam:'19:16',zp:'19:18',alt:'19:20',zem:'19:24',tos:'19:28',bg:'19:37/19:38',kar:'19:41',vuk:'19:45',pan:'19:48',km:'19:52',kr:'19:55',seb:'19:57',ovc:'20:00'}},
+  {number:'8045',wOff:false,stops:{bat:'20:14',kam:'20:18',zp:'20:21',alt:'20:23',zem:'20:27',tos:'20:31',bg:'20:40/20:41',kar:'20:44',vuk:'20:48',pan:'20:51',km:'20:55',kr:'20:58',seb:'21:00',ovc:'21:03'}},
+  {number:'8047',wOff:false,stops:{bat:'21:12',kam:'21:16',zp:'21:19',alt:'21:21',zem:'21:24'}},
+  {number:'8049',wOff:false,stops:{bat:'21:30',kam:'21:34',zp:'21:37',alt:'21:39',zem:'21:42'}},
+  {number:'8051',wOff:false,stops:{bat:'22:42',kam:'22:46',zp:'22:49',alt:'22:51',zem:'22:54'}},
+  {number:'8000',wOff:true,stops:{ovc:'05:42',seb:'05:45',kr:'05:49',km:'05:51',pan:'05:56',vuk:'05:59',kar:'06:03',bg:'06:05/06:06',tos:'06:14',zem:'06:18',alt:'06:21',zp:'06:23',kam:'06:25',bat:'06:29'}},
+  {number:'8002',wOff:false,stops:{ovc:'06:42',seb:'06:45',kr:'06:49',km:'06:51',pan:'06:56',vuk:'06:59',kar:'07:03',bg:'07:05/07:06',tos:'07:13',zem:'07:17',alt:'07:20',zp:'07:22',kam:'07:24',bat:'07:28'}},
+  {number:'8004',wOff:true,stops:{ovc:'07:10',seb:'07:13',kr:'07:17',km:'07:19',pan:'07:24',vuk:'07:27',kar:'07:31',bg:'07:33/07:34',tos:'07:43',zem:'07:47',alt:'07:50',zp:'07:52',kam:'07:54',bat:'07:58'}},
+  {number:'8006',wOff:false,stops:{ovc:'07:51',seb:'07:54',kr:'07:58',km:'08:00',pan:'08:05',vuk:'08:08',kar:'08:12',bg:'08:14'}},
+  {number:'8008',wOff:true,stops:{ovc:'08:25',seb:'08:28',kr:'08:32',km:'08:34',pan:'08:39',vuk:'08:42',kar:'08:46',bg:'08:48/08:49',tos:'08:58',zem:'09:02',alt:'09:05',zp:'09:07',kam:'09:09',bat:'09:13'}},
+  {number:'8010',wOff:false,stops:{ovc:'08:40',seb:'08:43',kr:'08:47',km:'08:49',pan:'08:54',vuk:'08:57',kar:'09:01',bg:'09:03/09:04',tos:'09:13',zem:'09:17',alt:'09:20',zp:'09:22',kam:'09:24',bat:'09:28'}},
+  {number:'8012',wOff:true,stops:{ovc:'09:52',seb:'09:55',kr:'09:59',km:'10:01',pan:'10:06',vuk:'10:09',kar:'10:13',bg:'10:15/10:16',tos:'10:25',zem:'10:29',alt:'10:32',zp:'10:34',kam:'10:36',bat:'10:40'}},
+  {number:'8014',wOff:false,stops:{ovc:'10:21',seb:'10:24',kr:'10:28',km:'10:30',pan:'10:35',vuk:'10:38',kar:'10:42',bg:'10:44/10:45',tos:'10:54',zem:'10:58',alt:'11:01',zp:'11:03',kam:'11:05',bat:'11:09'}},
+  {number:'8016',wOff:false,stops:{ovc:'10:56',seb:'10:59',kr:'11:03',km:'11:05',pan:'11:10',vuk:'11:13',kar:'11:17',bg:'11:19/11:21',tos:'11:29',zem:'11:32',alt:'11:35',zp:'11:37',kam:'11:39',bat:'11:43'}},
+  {number:'8018',wOff:false,stops:{ovc:'11:21',seb:'11:24',kr:'11:28',km:'11:30',pan:'11:35',vuk:'11:38',kar:'11:42',bg:'11:44/11:45',tos:'11:54',zem:'11:56'}},
+  {number:'8020',wOff:true,stops:{ovc:'12:23',seb:'12:26',kr:'12:30',km:'12:32',pan:'12:37',vuk:'12:40',kar:'12:44',bg:'12:46/12:47',tos:'12:56',zem:'13:00',alt:'13:03',zp:'13:05',kam:'13:07',bat:'13:11'}},
+  {number:'8022',wOff:false,stops:{ovc:'13:11',seb:'13:14',kr:'13:18',km:'13:20',pan:'13:25',vuk:'13:28',kar:'13:32',bg:'13:34/13:35',tos:'13:44',zem:'13:48',alt:'13:51',zp:'13:53',kam:'13:55',bat:'13:59'}},
+  {number:'8024',wOff:false,stops:{ovc:'13:51',seb:'13:55',kr:'13:58',km:'14:00',pan:'14:05',vuk:'14:08',kar:'14:12',bg:'14:14/14:15',tos:'14:24',zem:'14:28',alt:'14:31',zp:'14:33',kam:'14:35',bat:'14:39'}},
+  {number:'8026',wOff:false,stops:{ovc:'14:41',seb:'14:44',kr:'14:48',km:'14:50',pan:'14:55',vuk:'14:58',kar:'15:02',bg:'15:04/15:05',tos:'15:14',zem:'15:17',alt:'15:20',zp:'15:22',kam:'15:24',bat:'15:28'}},
+  {number:'8028',wOff:true,stops:{ovc:'15:10',seb:'15:13',kr:'15:17',km:'15:19',pan:'15:24',vuk:'15:27',kar:'15:31',bg:'15:33/15:34',tos:'15:43',zem:'15:47',alt:'15:50',zp:'15:52',kam:'15:54',bat:'15:58'}},
+  {number:'8030',wOff:false,stops:{ovc:'15:52',seb:'15:55',kr:'15:59',km:'16:01',pan:'16:06',vuk:'16:09',kar:'16:13',bg:'16:15/16:16',tos:'16:24',zem:'16:28',alt:'16:31',zp:'16:33',kam:'16:35',bat:'16:39'}},
+  {number:'8032',wOff:true,stops:{ovc:'16:26',seb:'16:29',kr:'16:33',km:'16:35',pan:'16:40',vuk:'16:43',kar:'16:47',bg:'16:50/16:51',tos:'16:58',zem:'17:02',alt:'17:05',zp:'17:07',kam:'17:09',bat:'17:13'}},
+  {number:'8034',wOff:false,stops:{ovc:'16:42',seb:'16:45',kr:'16:49',km:'16:51',pan:'16:56',vuk:'16:59',kar:'17:03',bg:'17:05',tos:'17:13',zem:'17:17',alt:'17:20',zp:'17:21',kam:'17:23',bat:'17:27'}},
+  {number:'8036',wOff:false,stops:{ovc:'17:12',seb:'17:15',kr:'17:19',km:'17:21',pan:'17:26',vuk:'17:29',kar:'17:33',bg:'17:35/17:36',tos:'17:43',zem:'17:47',alt:'17:50',zp:'17:52',kam:'17:54',bat:'17:58'}},
+  {number:'8040',wOff:false,stops:{ovc:'18:56',seb:'18:59',kr:'19:03',km:'19:05',pan:'19:10',vuk:'19:13',kar:'19:17',bg:'19:19/19:20',tos:'19:29',zem:'19:32',alt:'19:35',zp:'19:37',kam:'19:39',bat:'19:43'}},
+  {number:'8042',wOff:true,stops:{ovc:'19:14',seb:'19:17',kr:'19:20',km:'19:23',pan:'19:27',vuk:'19:30',kar:'19:33',bg:'19:36',tos:'19:44',zem:'19:47'}},
+  {number:'8044',wOff:false,stops:{ovc:'19:41',seb:'19:44',kr:'19:48',km:'19:50',pan:'19:55',vuk:'19:58',kar:'20:02',bg:'20:04/20:05',tos:'20:14',zem:'20:17',alt:'20:20',zp:'20:22',kam:'20:24',bat:'20:28'}},
+  {number:'8046',wOff:false,stops:{ovc:'20:25',seb:'20:28',kr:'20:32',km:'20:34',pan:'20:39',vuk:'20:42',kar:'20:46',bg:'20:48/20:49',tos:'20:58',zem:'21:02',alt:'21:05',zp:'21:07',kam:'21:09',bat:'21:13'}},
+  {number:'8048',wOff:true,stops:{ovc:'21:25',seb:'21:28',kr:'21:32',km:'21:34',pan:'21:39',vuk:'21:42',kar:'21:46',bg:'21:48/21:49',tos:'21:58',zem:'22:02',alt:'22:05',zp:'22:07',kam:'22:09',bat:'22:13'}},
+  {number:'8050',wOff:false,stops:{ovc:'21:52',seb:'21:55',kr:'21:59',km:'22:01',pan:'22:06',vuk:'22:09',kar:'22:13',bg:'22:15/22:16',tos:'22:25',zem:'22:28'}},
+  {number:'8340',wOff:false,stops:{ovc:'22:26',seb:'22:29',kr:'22:32',km:'22:35',pan:'22:39',vuk:'22:43',kar:'22:46',bg:'22:48/22:49',tos:'22:58',zem:'23:00'}},
+  {number:'8301',wOff:false,stops:{res:'05:40',kij:'05:43',kne:'05:45',rak:'05:50',kar:'05:58',vuk:'06:01',pan:'06:04',km:'06:07',kr:'06:10',seb:'06:12',ovc:'06:15'}},
+  {number:'7100',wOff:false,stops:{laz:'05:40',vre:'05:47',ste:'05:53',les:'05:56',vel:'06:01',bar:'06:06',bau:'06:09',bel:'06:16',res:'06:24/06:26',kij:'06:30',kne:'06:33',rak:'06:39',kar:'06:49',vuk:'06:52',pan:'06:56',km:'07:00',kr:'07:02',seb:'07:05',ovc:'07:07'}},
+  {number:'7102',wOff:false,stops:{laz:'05:55',vre:'06:02',ste:'06:07',les:'06:10',vel:'06:15',bar:'06:20',bel:'06:28',res:'06:40',kij:'06:43',kne:'06:45',rak:'06:49',kar:'06:58',vuk:'07:01',pan:'07:04',km:'07:07',kr:'07:09',seb:'07:12',ovc:'07:14'}},
+  {number:'8303',wOff:false,stops:{res:'07:18',kij:'07:21',kne:'07:23',rak:'07:28',kar:'07:37',vuk:'07:40',pan:'07:42',km:'07:45',kr:'07:48',seb:'07:50',ovc:'07:53'}},
+  {number:'7104',wOff:false,stops:{laz:'07:50',vre:'07:56',ste:'08:11',les:'08:14',vel:'08:19',bar:'08:25',bel:'08:34',res:'08:42/08:43',kij:'08:46',kne:'08:47',rak:'08:52',kar:'09:01',vuk:'09:04',pan:'09:06',km:'09:10',kr:'09:12',seb:'09:14',ovc:'09:17'}},
+  {number:'8305',wOff:false,stops:{res:'09:15',kij:'09:18',kne:'09:20',rak:'09:25',kar:'09:33',vuk:'09:36',pan:'09:39',km:'09:42',kr:'09:45',seb:'09:47',ovc:'09:50'}},
+  {number:'8307',wOff:true,stops:{res:'10:00',kij:'10:03',kne:'10:05',rak:'10:09',bg:'10:18'}},
+  {number:'8311',wOff:false,stops:{res:'11:07',kij:'11:10',kne:'11:11',rak:'11:16',bg:'11:25'}},
+  {number:'8313',wOff:false,stops:{res:'11:40',kij:'11:43',kne:'11:44',rak:'11:49',kar:'11:58',vuk:'12:01',pan:'12:04',km:'12:07',kr:'12:09',seb:'12:12',ovc:'12:15'}},
+  {number:'7106',wOff:false,stops:{laz:'11:25',vre:'11:31',ste:'11:47',les:'11:51',vel:'11:56',bar:'12:01',bau:'12:05',bel:'12:13',res:'12:20/12:21',kij:'12:24',kne:'12:26',rak:'12:31',kar:'12:41',vuk:'12:44',pan:'12:47',km:'12:51',kr:'12:53',seb:'12:55',ovc:'12:58'}},
+  {number:'8317',wOff:false,stops:{res:'12:50',kij:'12:53',kne:'12:55',rak:'13:00',kar:'13:08',vuk:'13:11',pan:'13:14',km:'13:17',kr:'13:20',seb:'13:22',ovc:'13:25'}},
+  {number:'8321',wOff:true,stops:{res:'14:10',kij:'14:13',kne:'14:15',rak:'14:20',kar:'14:28',vuk:'14:31',pan:'14:34',km:'14:37',kr:'14:40',seb:'14:42',ovc:'14:45'}},
+  {number:'8323',wOff:false,stops:{res:'14:30',kij:'14:33',kne:'14:35',rak:'14:40',kar:'14:48',vuk:'14:51',pan:'14:54',km:'14:57',kr:'15:00',seb:'15:02',ovc:'15:05'}},
+  {number:'7108',wOff:false,stops:{laz:'14:07',vre:'14:14',ste:'14:20',les:'14:23',vel:'14:28',bar:'14:33',bel:'14:42',res:'14:49/14:50',kij:'14:54',kne:'14:56',rak:'15:01',bg:'15:10'}},
+  {number:'8325',wOff:false,stops:{res:'15:15',kij:'15:18',kne:'15:20',rak:'15:25',kar:'15:33',vuk:'15:36',pan:'15:39',km:'15:42',kr:'15:45',seb:'15:47',ovc:'15:50'}},
+  {number:'8327',wOff:false,stops:{res:'15:30',kij:'15:33',kne:'15:35',rak:'15:40',kar:'15:48',vuk:'15:51',pan:'15:54',km:'15:57',kr:'16:00',seb:'16:02',ovc:'16:05'}},
+  {number:'8331',wOff:true,stops:{res:'17:05',kij:'17:08',kne:'17:10',rak:'17:15',kar:'17:23',vuk:'17:26',pan:'17:29',km:'17:32',kr:'17:35',seb:'17:37',ovc:'17:40'}},
+  {number:'8333',wOff:false,stops:{res:'17:30',kij:'17:33',kne:'17:35',rak:'17:40',kar:'17:48',vuk:'17:51',pan:'17:54',km:'17:57',kr:'18:00',seb:'18:02',ovc:'18:05'}},
+  {number:'7112',wOff:false,stops:{laz:'17:10',vre:'17:16',ste:'17:40',les:'17:43',vel:'17:48',bar:'17:54',bau:'17:57',bel:'18:05',res:'18:13/18:14',kij:'18:17',kne:'18:19',rak:'18:24',kar:'18:32',vuk:'18:35',pan:'18:38',km:'18:41',kr:'18:43',seb:'18:46',ovc:'18:48'}},
+  {number:'8335',wOff:false,stops:{res:'18:45',kij:'18:48',kne:'18:50',rak:'18:54',kar:'19:03',vuk:'19:06',pan:'19:09',km:'19:12',kr:'19:15',seb:'19:17',ovc:'19:20'}},
+  {number:'7904',wOff:false,stops:{res:'19:10',kij:'19:13',kne:'19:15',rak:'19:20',kar:'19:28',vuk:'19:31',pan:'19:34',km:'19:37',kr:'19:40',seb:'19:42',ovc:'19:45'}},
+  {number:'7114',wOff:false,stops:{laz:'19:02',vre:'19:09',ste:'19:14',les:'19:17',vel:'19:22',bar:'19:28',bel:'19:36',res:'19:50/19:51',kij:'19:55',kne:'19:57',rak:'20:02',bg:'20:11'}},
+  {number:'8337',wOff:false,stops:{res:'21:10',kij:'21:13',kne:'21:15',rak:'21:20',kar:'21:28',vuk:'21:31',pan:'21:34',km:'21:37',kr:'21:40',seb:'21:42',ovc:'21:45'}},
+  {number:'7116',wOff:false,stops:{laz:'20:30',vre:'20:37',ste:'20:42',les:'20:45',vel:'20:56',bar:'21:02',bel:'21:11',res:'21:19/21:20',kij:'21:24',kne:'21:25',rak:'21:30',bg:'21:39'}},
+  {number:'8339',wOff:true,stops:{res:'21:36',kij:'21:39',kne:'21:41',rak:'21:46',kar:'21:54',vuk:'21:57',pan:'22:00',km:'22:03',kr:'22:06',seb:'22:08',ovc:'22:11'}},
+  {number:'7101',wOff:false,stops:{zem:'04:09',tos:'04:13',bg:'04:20',rak:'04:31',kne:'04:34',kij:'04:36',res:'04:39/04:40',bel:'04:48',bar:'04:57',vel:'05:02',les:'05:06',ste:'05:10',vre:'05:16',laz:'05:22'}},
+  {number:'7103',wOff:false,stops:{ovc:'05:25',seb:'05:28',kr:'05:31',km:'05:34',pan:'05:38',vuk:'05:41',kar:'05:45',rak:'05:54',kne:'05:58',kij:'06:00',res:'06:03/06:04',bel:'06:11',bau:'06:40',bar:'06:43',vel:'06:53',les:'06:58',ste:'07:01',vre:'07:07',laz:'07:20'}},
+  {number:'8300',wOff:false,stops:{ovc:'05:54',seb:'05:57',kr:'06:00',km:'06:03',pan:'06:07',vuk:'06:10',kar:'06:13',rak:'06:23',kne:'06:27',kij:'06:29',res:'06:32'}},
+  {number:'8302',wOff:false,stops:{ovc:'07:35',seb:'07:38',kr:'07:42',km:'07:44',pan:'07:48',vuk:'07:51',kar:'07:54',rak:'08:05',kne:'08:08',kij:'08:10',res:'08:13'}},
+  {number:'7105',wOff:false,stops:{ovc:'07:42',seb:'07:46',kr:'07:49',km:'07:51',pan:'07:55',vuk:'07:59',kar:'08:02',rak:'08:13',kne:'08:16',kij:'08:18',res:'08:21/08:22',bel:'08:29',bar:'08:46',vel:'08:52',les:'08:56',ste:'08:59',vre:'09:14',laz:'09:21'}},
+  {number:'8304',wOff:false,stops:{ovc:'08:20',seb:'08:23',kr:'08:26',km:'08:29',pan:'08:33',vuk:'08:36',kar:'08:39',rak:'08:49',kne:'08:53',kij:'08:55',res:'08:58'}},
+  {number:'8308',wOff:false,stops:{ovc:'09:10',seb:'09:13',kr:'09:16',km:'09:19',pan:'09:23',vuk:'09:26',kar:'09:29',rak:'09:39',kne:'09:43',kij:'09:45',res:'09:48'}},
+  {number:'8205',wOff:true,stops:{bg:'10:32',rak:'10:42',kne:'10:46',kij:'10:47',res:'10:51'}},
+  {number:'8312',wOff:false,stops:{ovc:'11:02',seb:'11:05',kr:'11:08',km:'11:11',pan:'11:15',vuk:'11:18',kar:'11:21',rak:'11:31',kne:'11:35',kij:'11:37',res:'11:40'}},
+  {number:'8207',wOff:false,stops:{bg:'11:42',rak:'11:52',kne:'11:56',kij:'11:57',res:'12:01'}},
+  {number:'7107',wOff:false,stops:{ovc:'11:55',seb:'11:58',kr:'12:01',km:'12:03',pan:'12:08',vuk:'12:11',kar:'12:14',rak:'12:24',kne:'12:28',kij:'12:30',res:'12:33/12:38',bel:'12:47',bar:'12:57',vel:'13:02',les:'13:06',vre:'13:15',laz:'13:22'}},
+  {number:'8314',wOff:true,stops:{ovc:'12:40',seb:'12:43',kr:'12:46',km:'12:49',pan:'12:53',vuk:'12:56',kar:'12:59',rak:'13:09',kne:'13:13',kij:'13:15',res:'13:18'}},
+  {number:'8318',wOff:false,stops:{ovc:'14:00',seb:'14:03',kr:'14:06',km:'14:09',pan:'14:13',vuk:'14:16',kar:'14:19',rak:'14:29',kne:'14:33',kij:'14:35',res:'14:38'}},
+  {number:'8320',wOff:false,stops:{ovc:'14:22',seb:'14:25',kr:'14:28',km:'14:31',pan:'14:35',vuk:'14:38',kar:'14:41',rak:'14:51',kne:'14:55',kij:'14:57',res:'15:00'}},
+  {number:'7111',wOff:false,stops:{ovc:'15:21',seb:'15:25',kr:'15:28',km:'15:31',pan:'15:35',vuk:'15:38',kar:'15:42',rak:'15:52',kne:'15:56',kij:'15:58',res:'16:01/16:02',bel:'16:08',bar:'16:29',vel:'16:35',les:'16:39',vre:'16:48',laz:'16:54'}},
+  {number:'7903',wOff:false,stops:{ovc:'16:12',seb:'16:15',kr:'16:18',km:'16:21',pan:'16:25',vuk:'16:28',kar:'16:31',rak:'16:41',kne:'16:45',kij:'16:47',res:'16:50'}},
+  {number:'7113',wOff:false,stops:{bg:'16:20',rak:'16:29',kne:'16:33',kij:'16:35',res:'16:38/16:39',bel:'16:47',bar:'16:56',vel:'17:01',les:'17:06',ste:'17:09',vre:'17:20',laz:'17:26'}},
+  {number:'8324',wOff:false,stops:{ovc:'16:36',seb:'16:39',kr:'16:42',km:'16:45',pan:'16:49',vuk:'16:52',kar:'16:55',rak:'17:05',kne:'17:09',kij:'17:11',res:'17:14'}},
+  {number:'8326',wOff:false,stops:{ovc:'17:30',seb:'17:33',kr:'17:36',km:'17:39',pan:'17:43',vuk:'17:46',kar:'17:49',rak:'17:59',kne:'18:03',kij:'18:05',res:'18:08'}},
+  {number:'8328',wOff:true,stops:{ovc:'18:05',seb:'18:08',kr:'18:11',km:'18:14',pan:'18:18',vuk:'18:21',kar:'18:24',rak:'18:34',kne:'18:38',kij:'18:40',res:'18:43'}},
+  {number:'7115',wOff:false,stops:{ovc:'18:29',seb:'18:33',kr:'18:36',km:'18:38',pan:'18:43',vuk:'18:46',kar:'18:50',rak:'18:58',kne:'19:02',kij:'19:04',res:'19:07/19:08',bel:'19:15',bau:'19:32',bar:'19:36',vel:'19:41',les:'19:45',ste:'19:49',vre:'19:55',laz:'20:01'}},
+  {number:'8332',wOff:true,stops:{ovc:'19:05',seb:'19:08',kr:'19:11',km:'19:14',pan:'19:18',vuk:'19:21',kar:'19:24',rak:'19:34',kne:'19:38',kij:'19:40',res:'19:43'}},
+  {number:'8334',wOff:false,stops:{ovc:'19:58',seb:'20:01',kr:'20:04',km:'20:07',pan:'20:11',vuk:'20:14',kar:'20:17',rak:'20:27',kne:'20:31',kij:'20:33',res:'20:36'}},
+  {number:'8336',wOff:false,stops:{ovc:'20:20',seb:'20:23',kr:'20:27',km:'20:29',pan:'20:33',vuk:'20:36',kar:'20:39',rak:'20:50',kne:'20:53',kij:'20:55',res:'20:58'}},
+  {number:'8338',wOff:false,stops:{ovc:'22:20',seb:'22:23',kr:'22:26',km:'22:29',pan:'22:33',vuk:'22:36',kar:'22:39',rak:'22:49',kne:'22:53',kij:'22:55',res:'22:58'}},
+];
+
+const PUBLIC_HOLIDAYS = [
+  "2027-01-01","2027-01-02","2027-01-07",
+  "2027-02-15","2027-02-16","2027-04-30",
+  "2027-05-01","2027-05-02","2027-05-03","2027-05-04","2027-11-11"
+];
+
+let originId='',targetId='',planning=false;
+let showAll = false;
+let boardMode = "upcoming";
+let lastWarningKey = '';
+const $ = id => document.getElementById(id);
+const zone = 'Europe/Belgrade';
+const dateFormatter = new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',weekday:'short'});
+function localParts(date) {
+  const p=Object.fromEntries(dateFormatter.formatToParts(date).map(x=>[x.type,x.value]));
+  return {...p,key:p.year+'-'+p.month+'-'+p.day,mins:Number(p.hour)*60+Number(p.minute)};
+}
+function t2m(t){const [h,m]=t.split(':').map(Number);return h*60+m;}
+function directTrains(start,end){
+  const list=[];
+  for(const train of timetable){
+    // Bez filtera prikazujemo voz od prve do poslednje stanice.
+    const ids=Object.keys(train.stops);
+    const from=start||ids[0],to=end||ids.at(-1);
+    const a=train.stops[from],b=train.stops[to];
+    if(from===to)continue;
+    if(!a || !b)continue;
+    const time=a.split('/').at(-1), arrival=b.split('/')[0];
+    const mins=t2m(time), arrivalMins=t2m(arrival);
+    if(mins>=arrivalMins)continue;
+    list.push({number:train.number,wOff:train.wOff,time,arrival,mins,from,to,dest:ids.at(-1)});
+  }
+  return list.sort((a,b)=>a.mins-b.mins);
+}
+let routeTrains=[];
+function getTrains(p,trains=routeTrains){
+  const restricted=['Sat','Sun'].includes(p.weekday)||PUBLIC_HOLIDAYS.includes(p.key);
+  return restricted?trains.filter(t=>!t.wOff):trains;
+}
+const firstDay='2026-12-13',lastDay='2027-12-11';
+const destinationFor={bat:'Batajnicu',ovc:'Ovču',res:'Resnik',laz:'Lazarevac',zem:'Zemun',bg:'Beograd Centar'};
+
+// Svi vozovi polaze posle pomeranja sata. Kao oslonac za razliku u minutima
+// koristimo podne po UTC, kada je u Beogradu već na snazi novo vreme.
+function serviceDay(now,p,dayOffset){
+  const noon=Date.UTC(+p.year,+p.month-1,+p.day+dayOffset,12);
+  const parts=localParts(new Date(noon));
+  return {parts,minutesNow:parts.mins+Math.floor((now.getTime()-noon)/60000)};
+}
+function waitText(m){if(m<=0)return 'Odmah';if(m<60)return m+' min';return Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');}
+function setRevealed(open){
+  $('hero').hidden=!open;
+  $('findBtn').setAttribute('aria-expanded',String(open));
+  document.querySelector('.journey').classList.toggle('revealed',open);
+}
+function stationGroups(from){
+  const west=[...viaZemun,...toOvca];
+  const south=[...viaResnik,'bg',...toOvca];
+  const lines=[
+    {label:'Batajnica – Ovča',ids:west},
+    {label:'Lazarevac – Resnik – Ovča',ids:south}
+  ];
+  const groups=!from && viaResnik.includes(originId)?[lines[1],lines[0]]:lines;
+  const reachable=!from && originId?new Set():null;
+  if(reachable){
+    for(const train of timetable){
+      const stops=Object.keys(train.stops);
+      const index=stops.indexOf(originId);
+      if(index>=0)for(const id of stops.slice(index+1))reachable.add(id);
+    }
+  }
+  const seen=new Set();
+  return groups.map(({label,ids})=>({label,ids:ids.filter(id=>{
+    if(seen.has(id) || (reachable && !reachable.has(id)))return false;
+    seen.add(id);
+    return true;
+  })})).filter(group=>group.ids.length);
+}
+// Pamtimo samo potvrđenu pretragu. Rezultati se svaki put računaju iznova.
+const lastSearchKey='kadcemivoz.poslednjaPretraga';
+let restoredRoute=false;
+function restoreLastSearch(){
+  if(location.hash.split('?')[0]==='#raspored')return;
+  try{
+    const pair=JSON.parse(localStorage.getItem(lastSearchKey));
+    if(!Array.isArray(pair)||pair.length!==2||
+       !pair.every(id=>typeof id==='string'&&Object.hasOwn(stations,id)))return;
+    const trains=directTrains(...pair);
+    if(!trains.length)return;
+    [originId,targetId]=pair;
+    routeTrains=trains;
+    restoredRoute=true;
+  }catch{}
+}
+function fillStations(){
+  const placeholder=planning?'Sve stanice':'Izaberi stanicu';
+  $('fromName').textContent=stations[originId]?.name||placeholder;
+  $('toName').textContent=stations[targetId]?.name||placeholder;
+  $('fullPlan').href=planHash();
+  const ready=!!(originId && targetId);
+  document.querySelector('main').classList.toggle('choosing',!planning&&(!ready||restoredRoute));
+  const oneWay=ready && !directTrains(targetId,originId).length;
+  $('swapBtn').disabled=(!originId && !targetId) || oneWay;
+  $('swapBtn').title=oneWay?'Nema direktnog voza u suprotnom smeru':'Zameni smer';
+}
+function setRoute(start,end){
+  const route=document.querySelector('.route');
+  const previous=route.getBoundingClientRect();
+  const changed=start!==originId;
+  restoredRoute=false;
+  routeTrains=start && end?directTrains(start,end):[];
+  originId=start;
+  targetId=start && !routeTrains.length?'':end;
+  fillStations();
+  showAll=false;boardMode='upcoming';
+  setRevealed(false);
+  render();
+  if(changed)updateWeather();
+  if(planning)drawTrips();
+  for(const id of ['fromName','toName']){
+    motion($(id),[{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}]);
+  }
+  const current=route.getBoundingClientRect();
+  const dy=previous.top-current.top;
+  if(Math.abs(dy)>2 && Math.abs(dy)<innerHeight/2){
+    motion(document.querySelector('.journey'),[{transform:'translateY('+dy+'px)'},{transform:'none'}],360);
+  }
+  if(!planning&&targetId&&originId){
+    motion(document.querySelector('.board-head'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}]);
+    animateRows();
+  }
+}
+// Isti meni na telefonu i na računaru, sa redosledom iz reda vožnje.
+const picker=$('picker'), query=$('stationQuery'), stops=$('stops');
+let pickingFrom=true;
+function searchable(text){
+  return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','dj').trim();
+}
+function filterStops(){
+  const term=searchable(query.value);
+  let found=false;
+  for(const group of stops.children){
+    let matches=0;
+    for(const row of group.querySelectorAll('button')){
+      row.hidden=!searchable(row.textContent).includes(term);
+      if(!row.hidden)matches++;
+    }
+    group.hidden=!matches;
+    if(matches)found=true;
+  }
+  stops.hidden=!found;
+  $('noStops').hidden=found;
+  stops.scrollTop=0;
+}
+function fitPicker(){
+  // Visina vidljivog dela ekrana se smanjuje kada se otvori tastatura.
+  if(!picker.open||!window.visualViewport)return;
+  const {height,offsetTop}=window.visualViewport;
+  picker.style.setProperty('--available',height+'px');
+  picker.style.top=offsetTop+'px';
+  picker.style.bottom=(innerHeight-height-offsetTop)+'px';
+}
+function openPicker(from){
+  pickingFrom=from;
+  const trigger=$(from?'fromSelect':'toSelect');
+  const currentId=from?originId:targetId;
+  $('pickerTitle').textContent=from?'Polazna stanica':'Odredišna stanica';
+  $('clearStop').hidden=!currentId;
+  query.value='';
+  stops.replaceChildren();
+  for(const {label,ids} of stationGroups(from)){
+    const section=document.createElement('section');
+    const title=document.createElement('h3');
+    title.textContent=label;
+    section.append(title);
+    for(const id of ids){
+      const row=document.createElement('button');
+      row.value=id;
+      row.textContent=stations[id].name;
+      row.setAttribute('aria-pressed',String(id===currentId));
+      section.append(row);
+    }
+    stops.append(section);
+  }
+  filterStops();
+  for(const field of document.querySelectorAll('.station'))field.setAttribute('aria-expanded',String(field===trigger));
+  picker.showModal();
+  fitPicker();
+  const selected=stops.querySelector('[aria-pressed="true"]');
+  if(selected)stops.scrollTop=selected.parentElement.offsetTop+selected.offsetTop-(stops.clientHeight-selected.offsetHeight)/2;
+  if(matchMedia('(pointer:fine)').matches)query.focus({preventScroll:true});
+}
+function pickStop(id){
+  picker.close();
+  if(pickingFrom)setRoute(id,targetId);
+  else setRoute(originId,id);
+}
+$('fromSelect').onclick=()=>openPicker(true);
+$('toSelect').onclick=()=>openPicker(false);
+$('pickerClose').onclick=()=>picker.close();
+$('clearStop').onclick=()=>pickStop('');
+picker.addEventListener('close',()=>{
+  if(!picker.open){
+    for(const field of document.querySelectorAll('.station'))field.setAttribute('aria-expanded','false');
+  }
+});
+window.visualViewport?.addEventListener('resize',fitPicker);
+window.visualViewport?.addEventListener('scroll',fitPicker);
+stops.onclick=e=>{
+  const row=e.target.closest('button');
+  if(row)pickStop(row.value);
+};
+query.addEventListener('input',filterStops);
+picker.addEventListener('keydown',e=>{
+  const searching=e.target===query;
+  if(!searching&&!stops.contains(e.target))return;
+  const rows=[...stops.querySelectorAll('button:not([hidden])')];
+  const index=rows.indexOf(e.target);
+  if(searching&&e.key==='Enter'&&!e.isComposing){
+    e.preventDefault();
+    if(rows.length===1)pickStop(rows[0].value);
+    else rows[0]?.focus();
+    return;
+  }
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+  e.preventDefault();
+  if(e.key==='ArrowUp'&&index===0)query.focus();
+  else rows[index<0?(e.key==='ArrowDown'?0:rows.length-1):index+(e.key==='ArrowDown'?1:-1)]?.focus();
+});
+
+const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
+function motion(el,frames,duration=300,delay=0){
+  if(!reducedMotion.matches)el?.animate?.(frames,{duration,delay,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+}
+function animateRows(start=0){
+  const rows=[...$('trainList').children].slice(start,start+9);
+  rows.forEach((row,i)=>motion(row,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],320,i*32));
+}
+function setBoardMode(mode){
+  if(boardMode===mode)return;
+  boardMode=mode;showAll=false;render();animateRows();
+}
+function render(now=new Date()){
+  const p=localParts(now);
+  $('clock').textContent=p.hour+':'+p.minute;
+  $('dateDisplay').textContent=p.day+'.'+p.month+'.'+p.year+'.';
+  $('upcomingBtn').setAttribute('aria-pressed',String(boardMode==='upcoming'));$('pastBtn').setAttribute('aria-pressed',String(boardMode==='past'));
+  if(planning&&p.key!==weekToday){
+    drawWeek();
+    if($('calendar').open)drawMonth(0);
+  }
+  const holiday=PUBLIC_HOLIDAYS.includes(p.key), weekend=['Sat','Sun'].includes(p.weekday);
+  const expired=p.key<firstDay||p.key>lastDay;
+  const key=p.key+'|'+holiday+'|'+weekend+'|'+expired;
+  if(key!==lastWarningKey){
+    const w=$('weekendWarning');
+    w.classList.toggle('visible',!expired && (holiday||weekend));
+    w.textContent=holiday?'Danas važi praznični red vožnje.':weekend?'Danas važi vikend red vožnje.':'';
+    lastWarningKey=key;
+  }
+  if(restoredRoute || !originId || !targetId){
+    $('hero').replaceChildren();
+    $('trainList').replaceChildren();
+    return;
+  }
+  const to=stations[targetId].name;
+  const all=expired?[]:getTrains(p);
+  const trains=all.filter(t=>t.mins>=p.mins);
+  const past=all.filter(t=>t.mins<p.mins).reverse();
+  const today=serviceDay(now,p,0);
+  const tomorrow=!expired && routeTrains.length>0 && !trains.length && p.key<lastDay;
+  const service=tomorrow?serviceDay(now,p,1):today;
+  const next=tomorrow?getTrains(service.parts)[0]:trains[0];
+  const isPast=boardMode==='past', shown=isPast?past:trains;
+  $('arrivalLabel').setAttribute('aria-label','Dolazak na stanicu '+to);
+  if($('hero').hidden){
+    $('hero').replaceChildren();
+  }else if(!next){
+    const title=expired?'Red vožnje nije potvrđen.':!routeTrains.length?'Nema direktnog voza.':'Nema više vozova danas.';
+    const hint=expired?'Proveri važeći zvanični red vožnje.':!routeTrains.length?'Izaberi drugu polaznu ili odredišnu stanicu.':'Prošle polaske možeš pogledati u tabeli.';
+    $('hero').innerHTML=`<div class="empty-hero"><h2 id="nextLabel">${title}</h2><p>${hint}</p></div>`;
+  }else{
+    const m=next.mins-service.minutesNow;
+    $('hero').innerHTML=`
+      <h2 class="hero-label" id="nextLabel">Sledeći polazak${tomorrow?' · sutra':''}</h2>
+      <time class="next-time" datetime="${service.parts.key}T${next.time}">${next.time}</time>
+      <div class="detail">
+        <span class="countdown"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></svg>${m===0?'Odmah':'Za '+waitText(m)}</span>
+        <span class="destination">Voz ${next.number} za ${destinationFor[next.dest]}</span>
+      </div>
+      <div class="outlook" id="outlook" role="status" data-departure="${(Math.floor(now.getTime()/60000)+m)*60}"></div>`;
+    renderOutlook();
+  }
+  const list=showAll?shown:shown.slice(0,7);
+  const empty=expired?'Nema dostupnih polazaka.':!routeTrains.length?'Za izabrani smer nema direktnih polazaka.':isPast?'Još nema prošlih polazaka danas.':'Nema više polazaka danas.';
+  $('trainList').innerHTML=list.length?list.map((t,i)=>{
+    const concealed=!isPast && i===0 && $('hero').hidden;
+    const w=t.mins-today.minutesNow, state=isPast?'Pre '+waitText(-w):w===0?'Odmah':'Za '+waitText(w);
+    return `<tr class="train-row ${isPast?'past-row':i===0?'next-row':''}">
+      <td class="departure">
+        <span class="train-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13c0 -3.87 -3.37 -7 -10 -7h-8" /><path d="M3 15h16a2 2 0 0 0 2 -2" /><path d="M3 6v5h17.5" /><path d="M3 11v4" /><path d="M8 11v-5" /><path d="M13 11v-4.5" /><path d="M3 19h18" /></svg></span>
+        <span>${concealed
+          ? '<button class="reveal-time" aria-label="Prikaži vreme sledećeg polaska" aria-controls="hero">••:••</button><small>Sledeći</small>'
+          : `<strong>${t.time}</strong><small>${state}</small>`}</span>
+      </td>
+      <td class="train-destination"><span>${stations[t.dest].name}</span><small>Voz ${t.number}</small></td>
+      <td class="arrival" title="Dolazak na stanicu ${to}">${concealed?'••:••':t.arrival}</td>
+    </tr>`;
+  }).join(''):`<tr><td class="board-empty" colspan="3">${empty}</td></tr>`;
+  $('moreBtn').hidden=shown.length<=7;
+  $('moreBtn').textContent=showAll?'Prikaži manje':'Prikaži sve ('+shown.length+')';
+  $('moreBtn').setAttribute('aria-expanded',String(showAll));
+}
+
+const themes=$('themes');
+for(const theme of palettes){
+  const option=document.createElement('button');
+  option.className='swatch';
+  option.value=theme.id;
+  option.style.animationDelay=(palettes.indexOf(theme)%6)*32+'ms';
+  option.textContent=theme.name;
+  option.setAttribute('aria-label',theme.name+(theme.mode==='dark'?', tamna':', svetla'));
+  for(const [key,color] of Object.entries({preview:theme.preview,base:theme.paper,dot:theme.active,tip:theme.end})){
+    option.style.setProperty('--'+key,color);
+  }
+  option.addEventListener('click',()=>{
+    themes.close();
+    if(theme.id===document.documentElement.dataset.palette)return;
+    saveTheme(theme.id);
+    applyTheme(theme.id);
+    motion($('themeBtn'),[{transform:'rotate(-40deg) scale(.8)'},{transform:'none'}],400);
+    motion(document.querySelector('.ambient'),[{opacity:.2},{opacity:1}],500);
+    motion($('findBtn'),[{opacity:.6,transform:'scale(.97)'},{opacity:1,transform:'none'}],360);
+  });
+  $(theme.mode+'Themes').append(option);
+}
+applyTheme();
+$('themeBtn').addEventListener('click',()=>{
+  themes.showModal();
+  themes.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+});
+$('themeClose').onclick=()=>themes.close();
+window.addEventListener('pageshow',()=>applyTheme());
+window.addEventListener('storage',event=>{
+  if(event.key===themeKey)applyTheme();
+});
+$('swapBtn').addEventListener('click',()=>{
+  setRoute(targetId,originId);
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    $('swapBtn').querySelector('svg').animate?.([{transform:'rotate(0)'},{transform:'rotate(180deg)'}],{duration:260,easing:'ease-out'});
+  }
+});
+$('upcomingBtn').addEventListener('click',()=>setBoardMode('upcoming'));
+$('pastBtn').addEventListener('click',()=>setBoardMode('past'));
+let highlightTimer;
+$('trainList').addEventListener('click',event=>{
+  if(event.target.closest('.reveal-time'))$('findBtn').click();
+});
+$('findBtn').addEventListener('click',()=>{
+  if(!originId || !targetId){
+    openPicker(!originId);
+    return;
+  }
+  try{localStorage.setItem(lastSearchKey,JSON.stringify([originId,targetId]))}catch{}
+  const wasRestored=restoredRoute;
+  restoredRoute=false;
+  setRevealed(true);
+  if(wasRestored)fillStations();
+  render();
+  if(wasRestored)animateRows();
+  motion(document.querySelector('.hero-label'),[{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}]);
+  motion(document.querySelector('.detail'),[{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],340,110);
+  motion(document.querySelector('.next-row .train-icon'),[{transform:'scale(.75)'},{transform:'scale(1.12)'},{transform:'none'}],460);
+  const hero=$('hero'), button=$('findBtn');
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bounds=hero.getBoundingClientRect();
+  const move=bounds.bottom>window.innerHeight-20 || bounds.top<0;
+  hero.focus({preventScroll:true});
+  if(move)hero.scrollIntoView({behavior:reduced?'instant':'smooth',block:'center'});
+
+  clearTimeout(highlightTimer);
+  hero.classList.remove('emphasis');
+  button.classList.remove('seeking');
+  // Ponovi naglašavanje i pri uzastopnim dodirima.
+  void hero.offsetWidth;
+  button.classList.add('seeking');
+  highlightTimer=setTimeout(()=>{
+    hero.classList.add('emphasis');
+    highlightTimer=setTimeout(()=>{
+      hero.classList.remove('emphasis');
+      button.classList.remove('seeking');
+    },1450);
+  },move && !reduced?320:0);
+});
+$('refreshBtn').addEventListener('click',()=>{
+  motion($('refreshBtn').querySelector('svg'),[{transform:'rotate(0)'},{transform:'rotate(360deg)'}],550);
+  render();animateRows();
+});
+$('moreBtn').addEventListener('click',()=>{
+  showAll=!showAll;render();
+  if(showAll)animateRows(7);
+});
+
+// Ceo red vožnje. Datumi su vezani za Beograd, računanje dana za podne po UTC.
+const periods={sve:[0,1440],jutro:[0,720],popodne:[720,1080],vece:[1080,1440]};
+const dayNames=['Pon','Uto','Sre','Čet','Pet','Sub','Ned'];
+const monthNames=['januar','februar','mart','april','maj','jun','jul','avgust','septembar','oktobar','novembar','decembar'];
+const homeTitle=document.title;
+let planDate='',period='sve',calendarMonth='',weekToday='';
+function dateAt(key){return new Date(key+'T12:00:00Z')}
+function addDays(key,n){
+  const d=dateAt(key);
+  d.setUTCDate(d.getUTCDate()+n);
+  return d.toISOString().slice(0,10);
+}
+function mondayIndex(key){return (dateAt(key).getUTCDay()+6)%7}
+function clampDate(key){return key<firstDay?firstDay:key>lastDay?lastDay:key}
+function validDate(key){
+  return /^\d{4}-\d{2}-\d{2}$/.test(key)&&key>=firstDay&&key<=lastDay&&
+    Number.isFinite(dateAt(key).getTime())&&addDays(key,0)===key;
+}
+function dateLabel(key,withYear=true){
+  const d=dateAt(key);
+  return d.getUTCDate()+'. '+monthNames[d.getUTCMonth()]+(withYear?' '+d.getUTCFullYear()+'.':'');
+}
+function dayButton(key,today,shortName=''){
+  const label=dateLabel(key);
+  const prefix=key===today?'Danas, ':key===addDays(today,1)?'Sutra, ':'';
+  return `<button value="${key}" aria-label="${prefix}${label}" aria-pressed="${key===planDate}"
+    ${key===today?'aria-current="date"':''} ${clampDate(key)!==key?'disabled':''}>
+    ${shortName?'<small>'+shortName+'</small>':''}${Number(key.slice(-2))}</button>`;
+}
+function drawWeek(){
+  const today=localParts(new Date()).key;
+  weekToday=today;
+  const monday=addDays(planDate,-mondayIndex(planDate));
+  $('prevWeek').disabled=monday<=firstDay;
+  $('nextWeek').disabled=addDays(monday,7)>lastDay;
+  const prefix=planDate===today?'Danas, ':planDate===addDays(today,1)?'Sutra, ':'';
+  const label=dateLabel(planDate);
+  $('selectedDate').textContent=prefix+dateLabel(planDate,!prefix);
+  $('chooseDay').setAttribute('aria-label','Izaberi datum, '+label);
+  $('weekDays').innerHTML=dayNames.map((name,i)=>dayButton(addDays(monday,i),today,name)).join('');
+}
+function drawMonth(delta){
+  const d=dateAt(calendarMonth);
+  d.setUTCMonth(d.getUTCMonth()+delta);
+  calendarMonth=d.toISOString().slice(0,10);
+  const name=monthNames[d.getUTCMonth()];
+  $('calendarTitle').textContent=name[0].toUpperCase()+name.slice(1)+' '+d.getUTCFullYear()+'.';
+  const start=mondayIndex(calendarMonth);
+  const today=localParts(new Date()).key;
+  $('calToday').disabled=today!==clampDate(today);
+  $('prevMonth').disabled=calendarMonth<=firstDay;
+  d.setUTCMonth(d.getUTCMonth()+1);
+  const next=d.toISOString().slice(0,10);
+  $('nextMonth').disabled=next>lastDay;
+  let html=dayNames.map(name=>'<small>'+name+'</small>').join('')+'<span></span>'.repeat(start);
+  for(let day=calendarMonth;day<next;day=addDays(day,1))html+=dayButton(day,today);
+  $('monthDays').innerHTML=html;
+}
+function selectDay(key){
+  if(!validDate(key))return;
+  planDate=key;
+  drawWeek();
+  drawTrips();
+}
+$('prevWeek').onclick=()=>selectDay(clampDate(addDays(planDate,-7)));
+$('nextWeek').onclick=()=>selectDay(clampDate(addDays(planDate,7)));
+$('chooseDay').onclick=()=>{
+  calendarMonth=planDate.slice(0,8)+'01';
+  drawMonth(0);
+  $('calendar').showModal();
+  $('monthDays').querySelector('[aria-pressed="true"]').focus();
+};
+$('prevMonth').onclick=()=>drawMonth(-1);
+$('nextMonth').onclick=()=>drawMonth(1);
+$('calClose').onclick=()=>$('calendar').close();
+$('calToday').onclick=()=>{
+  $('calendar').close();
+  selectDay(localParts(new Date()).key);
+};
+$('weekDays').onclick=$('monthDays').onclick=e=>{
+  const button=e.target.closest('button');
+  if(!button)return;
+  const inCalendar=$('calendar').open;
+  if(inCalendar)$('calendar').close();
+  selectDay(button.value);
+  if(!inCalendar)$('weekDays').querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+};
+$('periods').onclick=e=>{
+  const button=e.target.closest('button');
+  if(button){period=button.value;drawTrips()}
+};
+$('planReset').onclick=()=>{
+  period='sve';
+  setRoute('','');
+  $('fromSelect').focus({preventScroll:true});
+};
+function tripCount(n){
+  const suffix=n%100>=11&&n%100<=14?'polazaka':n%10===1?'polazak':n%10>=2&&n%10<=4?'polaska':'polazaka';
+  return n+' '+suffix;
+}
+function tripCard(t){
+  return `<details class="trip" data-train="${t.number}">
+    <summary>
+      <span class="trip-path">
+        <time>${t.time}</time><span>${stations[t.from].name}</span>
+        <time>${t.arrival}</time><span>${stations[t.to].name}</span>
+      </span>
+      <span class="trip-meta"><strong>${waitText(t2m(t.arrival)-t.mins)}</strong>Voz ${t.number}</span>
+    </summary>
+  </details>`;
+}
+// Vremena na svim stanicama učitavamo tek kada se otvori pojedinačni voz.
+$('trips').addEventListener('toggle',e=>{
+  const card=e.target;
+  if(!card.open||card.querySelector('.trip-info'))return;
+  const train=timetable.find(t=>t.number===card.dataset.train);
+  const ids=Object.keys(train.stops);
+  const start=originId||ids[0],end=targetId||ids.at(-1);
+  const stops=ids.map(id=>{
+    const [arrival,departure]=train.stops[id].split('/');
+    const times=departure?`<time>Dol. ${arrival}</time> · <time>Pol. ${departure}</time>`:`<time>${arrival}</time>`;
+    return `<li class="${id===start||id===end?'endpoint':''}">
+      <span>${stations[id].name}</span><span>${times}</span></li>`;
+  });
+  card.insertAdjacentHTML('beforeend',`<div class="trip-info">
+    <h3 class="trip-head">Voz ${train.number} za ${destinationFor[ids.at(-1)]}</h3>
+    <ol class="stop-list">${stops.join('')}</ol></div>`);
+},true);
+function drawTrips(){
+  const p=localParts(dateAt(planDate));
+  const [start,end]=periods[period];
+  const all=getTrains(p,directTrains(originId,targetId));
+  const list=all.filter(t=>t.mins>=start&&t.mins<end);
+  $('planReset').hidden=!originId&&!targetId&&period==='sve';
+  $('tripCount').textContent=tripCount(list.length);
+  $('serviceType').textContent=PUBLIC_HOLIDAYS.includes(p.key)?'Praznik':['Sat','Sun'].includes(p.weekday)?'Vikend':'Radni dan';
+  for(const button of $('periods').children)button.setAttribute('aria-pressed',String(period===button.value));
+  const message=all.length?'Nema polazaka u ovom delu dana.':'Nema direktnih vozova za izabrani dan.';
+  $('trips').innerHTML=list.length?list.map(tripCard).join(''):
+    `<div class="no-trip">${message}<button>${all.length?'Prikaži ceo dan':'Izaberi drugi datum'}</button></div>`;
+  const retry=$('trips').querySelector('.no-trip button');
+  if(retry)retry.onclick=()=>all.length?$('periods').firstElementChild.click():$('chooseDay').click();
+  // Posle izmene filtera na širokom ekranu prikaži početak nove liste.
+  if($('planResults').getBoundingClientRect().top<0)window.scrollTo(0,0);
+  motion($('trips'),[{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}],210);
+  history.replaceState(history.state,'',planHash(planDate,period));
+}
+function planHash(date,part){
+  const params=new URLSearchParams();
+  if(date)params.set('datum',date);
+  if(originId)params.set('od',originId);
+  if(targetId)params.set('do',targetId);
+  if(part&&part!=='sve')params.set('deo',part);
+  return '#raspored'+(params.toString()?'?'+params:'');
+}
+function switchView(){
+  const [path,search]=location.hash.split('?');
+  const wasPlanning=planning;
+  planning=path==='#raspored';
+  if(!planning&&!wasPlanning)return;
+  document.body.classList.toggle('planning',planning);
+  document.querySelector('.journey').setAttribute('aria-label',planning?'Stanice i vreme putovanja':'Smer i sledeći polazak');
+  document.title=planning?'Ceo red vožnje · BG:Voz':homeTitle;
+  if(planning){
+    const params=new URLSearchParams(search);
+    const station=key=>Object.hasOwn(stations,params.get(key))?params.get(key):'';
+    const day=params.get('datum');
+    planDate=validDate(day)?day:clampDate(localParts(new Date()).key);
+    period=Object.hasOwn(periods,params.get('deo'))?params.get('deo'):'sve';
+    drawWeek();
+    const from=station('od'),to=station('do');
+    if(from!==originId||to!==targetId)setRoute(from,to);
+    else {fillStations();drawTrips()}
+  }else{
+    fillStations();render();
+  }
+  window.scrollTo(0,0);
+  $(planning?'planTitle':'fullPlan').focus({preventScroll:true});
+}
+$('fullPlan').addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+  e.preventDefault();
+  history.pushState({fromHome:true},'',$('fullPlan').href);
+  switchView();
+});
+$('backHome').onclick=()=>{
+  if(history.state?.fromHome)history.back();
+  else {history.replaceState(null,'',location.pathname+location.search);switchView()}
+};
+window.addEventListener('hashchange',switchView);
+window.addEventListener('scroll',()=>{$('toTop').hidden=window.scrollY<450},{passive:true});
+$('toTop').onclick=()=>{
+  window.scrollTo({top:0,behavior:reducedMotion.matches?'instant':'smooth'});
+  $('planTitle').focus({preventScroll:true});
+};
+
+// Vremenski uslovi
+const weatherIcons={
+  sun:'<path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" />',
+  moon:'<path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />',
+  cloud:'<path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" />',
+  rain:'<path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7" /><path d="M11 13v2m0 3v2m4 -5v2m0 3v2" />',
+  fog:'<path d="M7 16a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-12" /><path d="M5 20l14 0" />',
+  snow:'<path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7" /><path d="M11 15v.01m0 3v.01m0 3v.01m4 -4v.01m0 3v.01" />',
+  storm:'<path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" /><path d="M13 14l-2 4l3 0l-2 4" />'
+};
+function weatherCondition(code,day){
+  if(code===0 || code===1)return [day?'sun':'moon',code===0?'vedro':'pretežno vedro'];
+  if(code===2)return ['cloud','delimično oblačno'];
+  if(code===3)return ['cloud','oblačno'];
+  if(code===45 || code===48)return ['fog','magla'];
+  if(code>=95)return ['storm','grmljavina'];
+  if((code>=71 && code<=77) || code===85 || code===86)return ['snow','sneg'];
+  if([56,57,66,67].includes(code))return ['rain','ledena kiša'];
+  if(code>=51 && code<=55)return ['rain','rosulja'];
+  if(code>=80 && code<=82)return ['rain','pljuskovi'];
+  if(code>=61 && code<=65)return ['rain','kiša'];
+  return [null,''];
+}
+// Prognoza za okolinu polazne stanice bez pristupa lokaciji uređaja.
+const weatherParams='&current=temperature_2m,weather_code,is_day&minutely_15=temperature_2m,weather_code,is_day&forecast_minutely_15=104&timeformat=unixtime&timezone=Europe%2FBelgrade';
+let weatherOrigin='',weatherData=null,loadingWeather=false,nextWeatherCheck=0,weatherRequest;
+
+function renderOutlook(){
+  const panel=$('outlook');
+  if(!panel)return;
+  const departure=Number(panel.dataset.departure);
+  const forecast=weatherData?.minutely_15;
+  // Polazak i prognoza su u sekundama po UTC, čak i pri promeni sata.
+  const i=forecast?.time?.findIndex?.(time=>Number.isFinite(time) && Math.abs(time-departure)<=450);
+  const temperature=forecast?.temperature_2m?.[i];
+  const [icon,description]=weatherCondition(forecast?.weather_code?.[i],forecast?.is_day?.[i]);
+  if(!icon || !Number.isFinite(temperature)){
+    panel.textContent=loadingWeather?'Učitavam prognozu…':'Prognoza za polazak trenutno nije dostupna.';
+    return;
+  }
+  panel.innerHTML=`
+    <span class="outlook-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${weatherIcons[icon]}</svg></span>
+    <strong>Pri polasku ${Math.round(temperature)}°C · ${description}</strong>`;
+}
+
+function showWeather(data){
+  const current=data?.current;
+  if(!Number.isFinite(current?.temperature_2m) || !Number.isFinite(current.time))return false;
+  const age=Date.now()-current.time*1000;
+  if(age< -60000 || age>=3600000)return false;
+  const [icon,description]=weatherCondition(current.weather_code,current.is_day);
+  if(!icon)return false;
+  weatherData=data;
+  const temp=Math.round(current.temperature_2m)+'°C';
+  const weather=$('weather');
+  $('temperature').textContent=temp;
+  $('weatherIcon').innerHTML=weatherIcons[icon];
+  weather.title=$('fromName').textContent+' · '+description+' · '+temp+' · Open-Meteo';
+  weather.setAttribute('aria-label',weather.title);
+  if(weather.hidden)motion(weather,[{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}]);
+  weather.hidden=false;
+  renderOutlook();
+  return true;
+}
+async function updateWeather(){
+  const id=originId;
+  if(weatherOrigin!==id){
+    weatherRequest?.abort();weatherRequest=null;
+    weatherOrigin=id;nextWeatherCheck=0;weatherData=null;loadingWeather=false;
+    $('weather').hidden=true;
+  }
+  if(!id || document.hidden || Date.now()<nextWeatherCheck)return;
+  const {lat,lon}=stations[id];
+  const weatherUrl='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+weatherParams;
+  const weatherKey='kadcemivoz.prognoza.'+id;
+  loadingWeather=false;
+  nextWeatherCheck=Date.now()+5*60000;
+  let cached;
+  try{cached=JSON.parse(localStorage.getItem(weatherKey))}catch{}
+  if(showWeather(cached) && Date.now()-cached.current.time*1000<15*60000)return;
+  loadingWeather=true;
+  const controller=new AbortController();
+  weatherRequest=controller;
+  const timeout=setTimeout(()=>controller.abort(),8000);
+  try{
+    const response=await fetch(weatherUrl,{signal:controller.signal,referrerPolicy:'no-referrer'});
+    if(!response.ok)throw new Error();
+    const data=await response.json();
+    if(controller!==weatherRequest)return;
+    if(!showWeather(data))throw new Error();
+    try{localStorage.setItem(weatherKey,JSON.stringify(data))}catch{}
+    nextWeatherCheck=Date.now()+15*60000;
+  }catch{
+    if(controller===weatherRequest && !showWeather(weatherData)){
+      $('weather').hidden=true;
+      weatherData=null;
+    }
+  }finally{
+    clearTimeout(timeout);
+    if(controller===weatherRequest){loadingWeather=false;renderOutlook();}
+  }
+}
+restoreLastSearch();
+fillStations();
+render();
+switchView();
+motion($('findBtn'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],480,100);
+setInterval(render,15000);
+updateWeather();
+setInterval(updateWeather,60000);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){applyTheme();render();updateWeather();updateNotices();}
+});
+
+// Javna saopštenja za putnike. Vremena iz objava nisu vremena sa naših stanica.
+const noticeSource='https://www.srbvoz.rs/wp-json/wp/v2/info_post';
+const letters='абвгдђежзијклљмнњопрстћуфхцчџш';
+const latin='a b v g d đ e ž z i j k l lj m n nj o p r s t ć u f h c č dž š'.split(' ');
+function noticeText(html){
+  // Šablon ostaje izvan dokumenta. Prikazujemo samo tekst, bez tuđih HTML elemenata.
+  const template=document.createElement('template');
+  template.innerHTML=html.replace(/<\s*(?:br\b[^>]*|\/p|\/li|\/div)>/gi,'\n').replace(/<li\b[^>]*>/gi,'• ');
+  template.content.querySelectorAll('script,style').forEach(node=>node.remove());
+  return template.content.textContent.replace(/[^\S\n]+/g,' ').replace(/ *\n\s*/g,'\n').trim()
+    .replace(/[а-яђјљњћџ]/gi,(ch,offset,str)=>{
+      const lower=ch.toLowerCase(),value=latin[letters.indexOf(lower)];
+      if(!value)return ch;
+      if(ch===lower)return value;
+      const prev=str[offset-1],next=str[offset+1];
+      const isAllCaps=(next && next===next.toUpperCase() && next!==next.toLowerCase()) ||
+                      (prev && prev===prev.toUpperCase() && prev!==prev.toLowerCase());
+      return isAllCaps?value.toUpperCase():value[0].toUpperCase()+value.slice(1);
+    });
+}
+function readNotice(item,day){
+  const published=new Date(item.date_gmt+'Z');
+  if(!Number.isFinite(published.getTime()))return;
+  const p=localParts(published);
+  if(p.key!==day)return;
+  const title=noticeText(item.title.rendered);
+  const body=noticeText(item.content.rendered)
+    .replace(/\nZahvaljujemo se putnicima na razumevanju\.?$/i,'');
+  let heading=title;
+  if(/^Izmena saobraćaja (?:voza|vozova) iz sistema BG:Voz\.?$/i.test(title)){
+    const numbers=[...new Set(Array.from(body.matchAll(/\bvoz\s+br\.?\s*(\d{3,5})\b/gi),m=>m[1]))];
+    if(numbers.length && numbers.length<=3)heading='Izmena · BG:Voz '+numbers.join(', ').replace(/, (\d+)$/,' i $1');
+  }
+  const relevant=/\bbg[\s.\-:]*voz|batajnic|krnja[čc]|vukov(?:og|om)?\s+spomen|\bov[čc][auei]\b/i.test(title+' '+body);
+  let url;
+  try{url=new URL(item.link);}catch{return;}
+  if(url.origin!=='https://www.srbvoz.rs')return;
+  return {title,heading,body,relevant,url:url.href,time:p.hour+':'+p.minute};
+}
+const notices=$('notices');
+const readNoticesKey='kadcemivoz.procitanaObavestenja';
+let noticeDay='',noticeItems=[],checkedAt=0,nextCheck=0,fetching=false,failed=false,allNotices=false;
+let readNoticeTimer=null;
+let readNoticeIds=new Set();
+try{
+  const saved=JSON.parse(localStorage.getItem(readNoticesKey));
+  if(Array.isArray(saved))readNoticeIds=new Set(saved);
+}catch{}
+function saveReadNotices(){
+  try{localStorage.setItem(readNoticesKey,JSON.stringify([...readNoticeIds]))}catch{}
+}
+function showNotices(){
+  const relevant=noticeItems.filter(item=>item.relevant);
+  const unread=relevant.filter(item=>!readNoticeIds.has(item.url));
+  const list=$('noticeList'),badge=$('noticeBadge');
+  badge.hidden=!unread.length;
+  badge.textContent=unread.length;
+  $('noticeBtn').setAttribute('aria-label','Današnja obaveštenja za BG:Voz'+(checkedAt?' ('+relevant.length+')':''));
+  $('noticeDate').textContent='Srbijavoz · '+noticeDay.split('-').reverse().join('.')+'.';
+  $('noticeBG').textContent=checkedAt?'BG:Voz ('+relevant.length+')':'BG:Voz';
+  $('noticeAll').textContent=checkedAt?'Sva ('+noticeItems.length+')':'Sva';
+  $('noticeBG').setAttribute('aria-pressed',String(!allNotices));
+  $('noticeAll').setAttribute('aria-pressed',String(allNotices));
+  const p=checkedAt && localParts(new Date(checkedAt));
+  $('noticeUpdated').textContent=p?'Provereno u '+p.hour+':'+p.minute:fetching?'Provera u toku…':'';
+  list.replaceChildren();
+  function message(text){
+    const line=document.createElement('p');
+    line.textContent=text;
+    list.append(line);
+  }
+  if(failed){
+    message(checkedAt?'Osvežavanje nije uspelo. Prikazane su ranije današnje objave.':'Obaveštenja trenutno nisu dostupna. Proveri zvanični red vožnje.');
+    const retry=document.createElement('button');
+    retry.id='noticeRetry';retry.textContent='Pokušaj ponovo';
+    retry.onclick=()=>updateNotices(true);
+    list.append(retry);
+  }
+  const items=allNotices?noticeItems:relevant;
+  if(!failed && !items.length)message(!checkedAt?'Učitavam obaveštenja…':
+    allNotices?'Danas još nema objavljenih obaveštenja.':'Danas još nema objava za BG:Voz.');
+  for(const item of items){
+    const article=$('noticeArticle').content.firstElementChild.cloneNode(true);
+    article.querySelector('time').textContent=item.time;
+    article.querySelector('a').href=item.url;
+    article.querySelector('a').setAttribute('aria-label','Izvor · '+item.title);
+    article.querySelector('h3').textContent=item.heading;
+    article.querySelector('p').textContent=item.body;
+    list.append(article);
+  }
+}
+async function updateNotices(force=false){
+  const day=localParts(new Date()).key;
+  if(day!==noticeDay){
+    noticeDay=day;noticeItems=[];checkedAt=nextCheck=0;failed=allNotices=false;
+    showNotices();
+  }
+  if(fetching || document.hidden || (!force && Date.now()<nextCheck))return;
+  fetching=true;
+  if(!checkedAt || failed){failed=false;showNotices();}
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
+  try{
+    const items=[];
+    let page=1,pages=1;
+    do{
+      // Parametar after isključuje samu granicu. Uključi i objave tačno u ponoć.
+      const since=new Date(Date.parse(day+'T00:00:00Z')-1000).toISOString().slice(0,19);
+      const url=noticeSource+'?after='+since+'&per_page=100&_fields=date_gmt,title,content,link&page='+page;
+      const response=await fetch(url,{signal:controller.signal,referrerPolicy:'no-referrer'});
+      if(!response.ok)throw new Error();
+      const rows=await response.json();
+      if(!Array.isArray(rows))throw new Error();
+      items.push(...rows.map(row=>readNotice(row,day)).filter(Boolean));
+      pages=Math.min(Number(response.headers.get('X-WP-TotalPages'))||1,5);
+    }while(++page<=pages);
+    if(day!==localParts(new Date()).key)return;
+    noticeItems=items;
+    checkedAt=Date.now();nextCheck=checkedAt+300000;
+    failed=false;
+  }catch{
+    failed=true;nextCheck=Date.now()+60000;
+  }finally{
+    clearTimeout(timeout);fetching=false;
+    if(day!==localParts(new Date()).key)updateNotices(true);
+    else showNotices();
+  }
+}
+$('noticeBtn').addEventListener('click',()=>{
+  allNotices=false;
+  showNotices();
+  motion($('noticeBtn').querySelector('svg'),[{transform:'rotate(-18deg)'},{transform:'rotate(15deg)'},{transform:'none'}],350);
+  notices.showModal();
+  $('noticeList').scrollTop=0;
+  updateNotices(!!checkedAt && Date.now()-checkedAt>60000);
+
+  clearTimeout(readNoticeTimer);
+  readNoticeTimer=setTimeout(()=>{
+    const relevant=noticeItems.filter(item=>item.relevant);
+    let changed=false;
+    for(const item of relevant){
+      if(!readNoticeIds.has(item.url)){
+        readNoticeIds.add(item.url);
+        changed=true;
+      }
+    }
+    if(changed){
+      saveReadNotices();
+      showNotices();
+    }
+  },3000);
+});
+$('noticeClose').onclick=()=>notices.close();
+notices.addEventListener('close',()=>clearTimeout(readNoticeTimer));
+for(const dialog of [themes,notices,picker,$('calendar'),$('appInfo')]){
+  dialog.addEventListener('click',e=>{
+    if(e.target!==dialog)return;
+    const r=dialog.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+  });
+}
+const APP_VERSION = '2.0';
+const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/TVOJE_KORISNICKO_IME/TVOJ_REPO/main/version.json';
+
+const appInfo = $('appInfo'), updateBtn = $('updateAppBtn'), updateStatus = $('updateStatus');
+$('appVersion').textContent = APP_VERSION;
+
+function isNewerVersion(remote, current){
+  const a = remote.split('.').map(Number);
+  const b = current.split('.').map(Number);
+  for(let i = 0; i < Math.max(a.length, b.length); i++){
+    const na = a[i] || 0, nb = b[i] || 0;
+    if(na > nb) return true;
+    if(na < nb) return false;
+  }
+  return false;
+}
+
+function resetUpdateUI(){
+  updateStatus.textContent = 'Proveri da li postoji novija verzija na GitHubu.';
+  updateBtn.disabled = false;
+  updateBtn.textContent = 'Proveri ažuriranja';
+  updateBtn.onclick = checkGitHubUpdate;
+}
+
+async function checkGitHubUpdate(){
+  updateBtn.disabled = true;
+  updateStatus.textContent = 'Proveravam na GitHubu…';
+  try{
+    const res = await fetch(GITHUB_VERSION_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if(!res.ok) throw new Error();
+    const data = await res.json();
+
+    if(data.version && isNewerVersion(String(data.version), APP_VERSION)){
+      updateStatus.textContent = `Dostupna je nova verzija ${data.version}${data.notes ? ' — ' + data.notes : ''}`;
+      updateBtn.textContent = 'Preuzmi i ažuriraj';
+      updateBtn.disabled = false;
+      updateBtn.onclick = async () => {
+        updateBtn.disabled = true;
+        updateStatus.textContent = 'Ažuriram…';
+        if('serviceWorker' in navigator){
+          const reg = await navigator.serviceWorker.getRegistration();
+          if(reg) await reg.update();
+        }
+        if(data.url) window.open(data.url, '_blank', 'noopener,noreferrer');
+        setTimeout(() => location.reload(), 600);
+      };
+    }else{
+      updateStatus.textContent = `Aplikacija je ažurna (verzija ${APP_VERSION}).`;
+      updateBtn.textContent = 'Osveži stranicu';
+      updateBtn.disabled = false;
+      updateBtn.onclick = () => location.reload();
+    }
+  }catch{
+    updateStatus.textContent = 'Provera na GitHubu nije uspela. Proveri internet konekciju.';
+    updateBtn.disabled = false;
+  }
+}
+
+$('infoBtn').onclick = () => {
+  resetUpdateUI();
+  appInfo.showModal();
+};
+$('appInfoClose').onclick = () => appInfo.close();
+updateBtn.onclick=async()=>{
+  updateBtn.disabled=true;
+  updateStatus.textContent='Proveravam ažuriranja…';
+  try{
+    if(!('serviceWorker' in navigator)){
+      location.reload();
+      return;
+    }
+    const reg=await navigator.serviceWorker.getRegistration();
+    if(!reg){
+      location.reload();
+      return;
+    }
+    await reg.update();
+    if(reg.installing || reg.waiting){
+      updateStatus.textContent='Pronađena je nova verzija! Ažuriram…';
+      setTimeout(()=>location.reload(),800);
+    }else{
+      updateStatus.textContent='Aplikacija je ažurna (verzija 2.0).';
+      updateBtn.textContent='Osveži stranicu';
+      updateBtn.disabled=false;
+      updateBtn.onclick=()=>location.reload();
+    }
+  }catch{
+    updateStatus.textContent='Provera nije uspela. Pokušaj ponovo ili osveži stranicu.';
+    updateBtn.disabled=false;
+  }
+};
+for(const id of ['noticeBG','noticeAll'])$(id).onclick=()=>{
+  allNotices=id==='noticeAll';
+  motion($('noticeList'),[{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}]);
+  showNotices();
+  $('noticeList').scrollTop=0;
+};
+updateNotices();
+setInterval(updateNotices,15000);
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{
+    console.warn('Čuvanje reda vožnje za rad bez interneta nije dostupno.');
+  });
+}
+</script>
+</body>
+</html>
