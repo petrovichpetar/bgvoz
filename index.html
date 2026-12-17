@@ -1905,7 +1905,7 @@ for(const dialog of [themes,notices,picker,$('calendar'),$('appInfo')]){
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
   });
 }
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.0.0';
 const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/petrovichpetar/bgvoz/main/manifest.json';
 
 const appInfo = $('appInfo'), updateBtn = $('updateAppBtn'), updateStatus = $('updateStatus');
@@ -1932,9 +1932,15 @@ function resetUpdateUI(){
 async function checkGitHubUpdate(){
   updateBtn.disabled = true;
   updateStatus.textContent = 'Proveravam na GitHubu…';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
   try{
-    const res = await fetch(GITHUB_VERSION_URL + '?t=' + Date.now(), { cache: 'no-store' });
-    if(!res.ok) throw new Error();
+    const res = await fetch(GITHUB_VERSION_URL + '?t=' + Date.now(), {
+      cache: 'no-store',
+      signal: controller.signal
+    });
+    clearTimeout(timeout);
+    if(!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
 
     if(data.version && isNewerVersion(String(data.version), APP_VERSION)){
@@ -1943,13 +1949,20 @@ async function checkGitHubUpdate(){
       updateBtn.disabled = false;
       updateBtn.onclick = async () => {
         updateBtn.disabled = true;
-        updateStatus.textContent = 'Ažuriram…';
-        if('serviceWorker' in navigator){
-          const reg = await navigator.serviceWorker.getRegistration();
-          if(reg) await reg.update();
-        }
-        if(data.url) window.open(data.url, '_blank', 'noopener,noreferrer');
-        setTimeout(() => location.reload(), 600);
+        updateStatus.textContent = 'Preuzimam novu verziju…';
+        try{
+          if('caches' in window){
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          if('serviceWorker' in navigator){
+            const reg = await navigator.serviceWorker.getRegistration();
+            if(reg) await reg.update();
+          }
+        }catch{}
+        const url = new URL(location.href);
+        url.searchParams.set('v', String(data.version));
+        location.replace(url.toString());
       };
     }else{
       updateStatus.textContent = `Aplikacija je ažurna (verzija ${APP_VERSION}).`;
@@ -1957,8 +1970,11 @@ async function checkGitHubUpdate(){
       updateBtn.disabled = false;
       updateBtn.onclick = () => location.reload();
     }
-  }catch{
-    updateStatus.textContent = 'Provera na GitHubu nije uspela. Proveri internet konekciju.';
+  }catch(err){
+    clearTimeout(timeout);
+    updateStatus.textContent = err.name === 'AbortError'
+      ? 'Provera je istekla (nema odgovora sa GitHuba).'
+      : 'Provera nije uspela: ' + err.message;
     updateBtn.disabled = false;
   }
 }
