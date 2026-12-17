@@ -612,6 +612,68 @@ header{animation:appear .4s ease-out}
   button:active,#findBtn:active,#findBtn:hover:not(:active) .find-icon{transform:none}
   .hero.emphasis :is(.next-time,.empty-hero){outline:2px solid var(--focus);outline-offset:-2px;border-radius:18px}
 }
+/* Splash screen */
+#splash{
+  position:fixed;inset:0;z-index:9999;
+  display:grid;place-items:center;
+  background:var(--paper);
+  color:var(--ink);
+  transition:opacity .45s ease, visibility .45s ease;
+}
+#splash.hide{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.splash-inner{
+  text-align:center;
+  display:grid;
+  justify-items:center;
+  gap:14px;
+  animation:splashPop .6s cubic-bezier(.22,.8,.2,1) both;
+}
+.splash-logo{
+  width:72px;height:72px;
+  border-radius:22px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--active),var(--end));
+  color:var(--on-active);
+  box-shadow:0 12px 36px var(--glow);
+}
+.splash-logo svg{width:38px;height:38px}
+.splash-title{
+  font-size:32px;
+  font-weight:800;
+  letter-spacing:-.05em;
+  line-height:1.1;
+}
+.splash-sub{
+  font-size:14px;
+  font-weight:600;
+  color:var(--sub);
+}
+.splash-bar{
+  width:150px;height:4px;
+  margin-top:6px;
+  border-radius:99px;
+  background:var(--raised);
+  overflow:hidden;
+}
+.splash-bar span{
+  display:block;height:100%;width:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,var(--active),var(--end));
+  transform-origin:left;
+  animation:splashLoad 2s linear forwards;
+}
+@keyframes splashPop{
+  from{opacity:0;transform:translateY(14px) scale(.94)}
+  to{opacity:1;transform:none}
+}
+@keyframes splashLoad{
+  from{transform:scaleX(0)}
+  to{transform:scaleX(1)}
+}
 </style>
 <script>
 // Primenjujemo temu pre prvog prikaza stranice.
@@ -690,6 +752,24 @@ applyTheme();
 </script>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <div class="splash-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 13c0 -3.87 -3.37 -7 -10 -7h-8" />
+        <path d="M3 15h16a2 2 0 0 0 2 -2" />
+        <path d="M3 6v5h17.5" />
+        <path d="M3 11v4" />
+        <path d="M8 11v-5" />
+        <path d="M13 11v-4.5" />
+        <path d="M3 19h18" />
+      </svg>
+    </div>
+    <div class="splash-title">BG:Voz</div>
+    <div class="splash-sub">Red vožnje</div>
+    <div class="splash-bar"><span></span></div>
+  </div>
+</div>
 <!--
 Tabler Icons v3.31.0 · https://tabler.io/icons
 MIT License
@@ -2028,6 +2108,12 @@ if('serviceWorker' in navigator){
     console.warn('Čuvanje reda vožnje za rad bez interneta nije dostupno.');
   });
 }
+setTimeout(() => {
+  const splash = $('splash');
+  if (!splash) return;
+  splash.classList.add('hide');
+  setTimeout(() => splash.remove(), 500);
+}, 2000);
 </script>
 </body>
 </html>
