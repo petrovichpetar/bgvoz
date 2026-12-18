@@ -715,25 +715,28 @@ header{animation:appear .4s ease-out}
 .amoled-toggle small{font-weight:500;color:var(--sub)}
 :root[data-theme="dark"][data-amoled="true"] .ambient{opacity:.25}
 /* Globalna suptilna interakcija i ripple efekat */
-:is(button, a#fullPlan, .trip summary, .amoled-toggle){
+:is(button:not(#noticeBtn):not(.station), a#fullPlan, .trip summary, .amoled-toggle){
   position:relative;
   overflow:hidden;
+}
+
+:is(button, a#fullPlan, .trip summary, .amoled-toggle){
   transition:
-    transform 2s cubic-bezier(2,2,2,2),
-    background-color 1s ease,
-    border-color 1s ease,
-    box-shadow 1s ease,
-    opacity 1s ease;
+    transform .16s cubic-bezier(.2,.8,.2,1),
+    background-color .18s ease,
+    border-color .18s ease,
+    box-shadow .18s ease,
+    opacity .18s ease;
 }
 
 :is(button, a#fullPlan, .trip summary, .amoled-toggle):active{
   transform:scale(.965);
-  transition-duration:2s;
+  transition-duration:.08s;
 }
 
 /* Nežniji pritisak za velike redove i kontejnere */
 :is(.train-row .reveal-time, #stops button, .trip summary):active{
-  transform:scale(2);
+  transform:scale(.985);
 }
 
 /* Talas (ripple) koji nastaje na mestu dodira/klika */
@@ -744,7 +747,7 @@ header{animation:appear .4s ease-out}
   transform:scale(0);
   opacity:.24;
   background:currentColor;
-  animation:tapRipple 2s cubic-bezier(2,2,2,2) forwards;
+  animation:tapRipple .55s cubic-bezier(.2,.8,.2,1) forwards;
   z-index:0;
 }
 
@@ -759,10 +762,10 @@ header{animation:appear .4s ease-out}
 [aria-pressed="true"],
 .amoled-toggle:has(input:checked){
   transition:
-    transform 2s cubic-bezier(2,2,2,2),
-    background-color 1s ease,
-    border-color 1s ease,
-    color 1s ease;
+    transform .2s cubic-bezier(.2,.8,.2,1),
+    background-color .2s ease,
+    border-color .2s ease,
+    color .2s ease;
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -2189,34 +2192,6 @@ $('infoBtn').onclick = () => {
   appInfo.showModal();
 };
 $('appInfoClose').onclick = () => appInfo.close();
-updateBtn.onclick=async()=>{
-  updateBtn.disabled=true;
-  updateStatus.textContent='Proveravam ažuriranja…';
-  try{
-    if(!('serviceWorker' in navigator)){
-      location.reload();
-      return;
-    }
-    const reg=await navigator.serviceWorker.getRegistration();
-    if(!reg){
-      location.reload();
-      return;
-    }
-    await reg.update();
-    if(reg.installing || reg.waiting){
-      updateStatus.textContent='Pronađena je nova verzija! Ažuriram…';
-      setTimeout(()=>location.reload(),800);
-    }else{
-      updateStatus.textContent='Aplikacija je ažurna (verzija 2.0).';
-      updateBtn.textContent='Osveži stranicu';
-      updateBtn.disabled=false;
-      updateBtn.onclick=()=>location.reload();
-    }
-  }catch{
-    updateStatus.textContent='Provera nije uspela. Pokušaj ponovo ili osveži stranicu.';
-    updateBtn.disabled=false;
-  }
-};
 for(const id of ['noticeBG','noticeAll'])$(id).onclick=()=>{
   allNotices=id==='noticeAll';
   motion($('noticeList'),[{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}]);
@@ -2239,7 +2214,7 @@ setTimeout(() => {
 // Globalni suptilni talas (ripple) na svaku interakciju
 document.addEventListener('pointerdown', (e) => {
   if (reducedMotion.matches) return;
-  const target = e.target.closest('button, a#fullPlan, .trip summary, .amoled-toggle');
+  const target = e.target.closest('button:not(#noticeBtn):not(.station), a#fullPlan, .trip summary, .amoled-toggle');
   if (!target || target.disabled || target.getAttribute('aria-disabled') === 'true') return;
 
   const rect = target.getBoundingClientRect();
