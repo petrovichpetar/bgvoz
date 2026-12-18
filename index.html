@@ -40,6 +40,11 @@
     --raised:color-mix(in srgb,var(--ink) 11%,transparent);
     --next:color-mix(in srgb,var(--active) 14%,var(--paper) 56%);
     --edge:color-mix(in srgb,var(--ink) 14%,transparent);
+	  --ease-butter:cubic-bezier(.22,1,.36,1);
+  --dur-fast:.28s;
+  --dur-base:.42s;
+  --dur-slow:.58s;
+  --dur-ripple:.72s;
   }
   :root[data-theme="light"]{--next:color-mix(in srgb,var(--active) 8%,white)}
 }
@@ -618,7 +623,7 @@ header{animation:appear .4s ease-out}
   display:grid;place-items:center;
   background:var(--paper);
   color:var(--ink);
-  transition:opacity .45s ease, visibility .45s ease;
+  transition:opacity .65s var(--ease-butter), visibility .65s var(--ease-butter);
 }
 #splash.hide{
   opacity:0;
@@ -714,25 +719,82 @@ header{animation:appear .4s ease-out}
 }
 .amoled-toggle small{font-weight:500;color:var(--sub)}
 :root[data-theme="dark"][data-amoled="true"] .ambient{opacity:.25}
-/* Globalna suptilna interakcija i ripple efekat */
+/* Jedinstveni puterasti pokreti kroz celu aplikaciju */
 :is(button:not(#noticeBtn):not(.station), a#fullPlan, .trip summary, .amoled-toggle){
   position:relative;
   overflow:hidden;
 }
 
-:is(button, a#fullPlan, .trip summary, .amoled-toggle){
+:is(button, a#fullPlan, .trip summary, .amoled-toggle, #weather){
   transition:
-    transform .16s cubic-bezier(.2,.8,.2,1),
-    background-color .18s ease,
-    border-color .18s ease,
-    box-shadow .18s ease,
-    opacity .18s ease;
+    transform var(--dur-fast) var(--ease-butter),
+    background-color var(--dur-base) var(--ease-butter),
+    border-color var(--dur-base) var(--ease-butter),
+    box-shadow var(--dur-base) var(--ease-butter),
+    color var(--dur-fast) var(--ease-butter),
+    opacity var(--dur-base) var(--ease-butter);
 }
 
 :is(button, a#fullPlan, .trip summary, .amoled-toggle):active{
   transform:scale(.965);
-  transition-duration:.08s;
+  transition-duration:.12s;
 }
+
+:is(.train-row .reveal-time, #stops button, .trip summary):active{
+  transform:scale(.985);
+}
+
+.station small::after,
+.find-icon,
+#moreBtn::after,
+.trip summary::after,
+.board-tabs::before{
+  transition-duration:var(--dur-base);
+  transition-timing-function:var(--ease-butter);
+}
+
+dialog::backdrop{
+  animation:fade var(--dur-base) var(--ease-butter);
+}
+#themes[open],#picker[open],#notices[open],#appInfo[open],#calendar[open]{
+  animation:openPanel var(--dur-slow) var(--ease-butter);
+}
+#themes[open] .swatch{
+  animation:appear var(--dur-slow) var(--ease-butter) backwards;
+}
+header{animation:appear .6s var(--ease-butter)}
+.search-title{animation:appear .65s .04s var(--ease-butter) backwards}
+.route{animation:appear .68s .08s var(--ease-butter) backwards}
+.hero.emphasis .outlook,
+.trip[open] .trip-info,
+#toTop:not([hidden]){
+  animation:appear var(--dur-base) var(--ease-butter);
+}
+
+/* Talas (ripple) koji nastaje na mestu dodira/klika */
+.tap-ripple{
+  position:absolute;
+  border-radius:50%;
+  pointer-events:none;
+  transform:scale(0);
+  opacity:.2;
+  background:currentColor;
+  animation:tapRipple var(--dur-ripple) var(--ease-butter) forwards;
+  z-index:0;
+}
+
+@keyframes tapRipple{
+  to{
+    transform:scale(2.4);
+    opacity:0;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .tap-ripple{display:none!important}
+  :is(button, a#fullPlan, .trip summary, .amoled-toggle):active{transform:none}
+}
+
 
 /* Nežniji pritisak za velike redove i kontejnere */
 :is(.train-row .reveal-time, #stops button, .trip summary):active{
@@ -1460,13 +1522,14 @@ picker.addEventListener('keydown',e=>{
   else rows[index<0?(e.key==='ArrowDown'?0:rows.length-1):index+(e.key==='ArrowDown'?1:-1)]?.focus();
 });
 
-const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
-function motion(el,frames,duration=300,delay=0){
-  if(!reducedMotion.matches)el?.animate?.(frames,{duration,delay,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+const BUTTER_EASE='cubic-bezier(.22,1,.36,1)';
+function motion(el,frames,duration=460,delay=0){
+  if(!reducedMotion.matches)el?.animate?.(frames,{duration,delay,easing:BUTTER_EASE,fill:'backwards'});
 }
 function animateRows(start=0){
   const rows=[...$('trainList').children].slice(start,start+9);
-  rows.forEach((row,i)=>motion(row,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],320,i*32));
+  rows.forEach((row,i)=>motion(row,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],500,i*42));
+}
 }
 function setBoardMode(mode){
   if(boardMode===mode)return;
