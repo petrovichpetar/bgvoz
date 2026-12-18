@@ -794,46 +794,6 @@ header{animation:appear .6s var(--ease-butter)}
   .tap-ripple{display:none!important}
   :is(button, a#fullPlan, .trip summary, .amoled-toggle):active{transform:none}
 }
-
-
-/* Nežniji pritisak za velike redove i kontejnere */
-:is(.train-row .reveal-time, #stops button, .trip summary):active{
-  transform:scale(.985);
-}
-
-/* Talas (ripple) koji nastaje na mestu dodira/klika */
-.tap-ripple{
-  position:absolute;
-  border-radius:50%;
-  pointer-events:none;
-  transform:scale(0);
-  opacity:.24;
-  background:currentColor;
-  animation:tapRipple .55s cubic-bezier(.2,.8,.2,1) forwards;
-  z-index:0;
-}
-
-@keyframes tapRipple{
-  to{
-    transform:scale(2.4);
-    opacity:0;
-  }
-}
-
-/* Suptilno pojavljivanje stanja kada se opcija uključi */
-[aria-pressed="true"],
-.amoled-toggle:has(input:checked){
-  transition:
-    transform .2s cubic-bezier(.2,.8,.2,1),
-    background-color .2s ease,
-    border-color .2s ease,
-    color .2s ease;
-}
-
-@media(prefers-reduced-motion:reduce){
-  .tap-ripple{display:none!important}
-  :is(button, a#fullPlan, .trip summary, .amoled-toggle):active{transform:none}
-}
 </style>
 <script>
 // Primenjujemo temu pre prvog prikaza stranice.
@@ -1522,6 +1482,7 @@ picker.addEventListener('keydown',e=>{
   else rows[index<0?(e.key==='ArrowDown'?0:rows.length-1):index+(e.key==='ArrowDown'?1:-1)]?.focus();
 });
 
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const BUTTER_EASE='cubic-bezier(.22,1,.36,1)';
 function motion(el,frames,duration=460,delay=0){
   if(!reducedMotion.matches)el?.animate?.(frames,{duration,delay,easing:BUTTER_EASE,fill:'backwards'});
@@ -1529,7 +1490,6 @@ function motion(el,frames,duration=460,delay=0){
 function animateRows(start=0){
   const rows=[...$('trainList').children].slice(start,start+9);
   rows.forEach((row,i)=>motion(row,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],500,i*42));
-}
 }
 function setBoardMode(mode){
   if(boardMode===mode)return;
@@ -1648,7 +1608,7 @@ amoledToggle.addEventListener('change',()=>{
 $('swapBtn').addEventListener('click',()=>{
   setRoute(targetId,originId);
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    $('swapBtn').querySelector('svg').animate?.([{transform:'rotate(0)'},{transform:'rotate(180deg)'}],{duration:260,easing:'ease-out'});
+    $('swapBtn').querySelector('svg').animate?.([{transform:'rotate(0)'},{transform:'rotate(180deg)'}],{duration:460,easing:BUTTER_EASE});
   }
 });
 $('upcomingBtn').addEventListener('click',()=>setBoardMode('upcoming'));
@@ -1694,7 +1654,7 @@ $('findBtn').addEventListener('click',()=>{
   },move && !reduced?320:0);
 });
 $('refreshBtn').addEventListener('click',()=>{
-  motion($('refreshBtn').querySelector('svg'),[{transform:'rotate(0)'},{transform:'rotate(360deg)'}],550);
+  motion($('refreshBtn').querySelector('svg'),[{transform:'rotate(0)'},{transform:'rotate(360deg)'}],720);
   render();animateRows();
 });
 $('moreBtn').addEventListener('click',()=>{
@@ -2143,7 +2103,7 @@ async function updateNotices(force=false){
 $('noticeBtn').addEventListener('click',()=>{
   allNotices=false;
   showNotices();
-  motion($('noticeBtn').querySelector('svg'),[{transform:'rotate(-18deg)'},{transform:'rotate(15deg)'},{transform:'none'}],350);
+  motion($('noticeBtn').querySelector('svg'),[{transform:'rotate(-18deg)'},{transform:'rotate(15deg)'},{transform:'none'}],520);
   notices.showModal();
   $('noticeList').scrollTop=0;
   updateNotices(!!checkedAt && Date.now()-checkedAt>60000);
@@ -2272,7 +2232,7 @@ setTimeout(() => {
   const splash = $('splash');
   if (!splash) return;
   splash.classList.add('hide');
-  setTimeout(() => splash.remove(), 500);
+  setTimeout(() => splash.remove(), 700);
 }, 2000);
 // Globalni suptilni talas (ripple) na svaku interakciju
 document.addEventListener('pointerdown', (e) => {
