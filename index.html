@@ -2176,7 +2176,7 @@ for(const dialog of [themes,notices,picker,$('calendar'),$('appInfo')]){
     closeDialog(dialog);
   });
 }
-const APP_VERSION = '2.0.4';
+const APP_VERSION = '2.0.5';
 const GITHUB_VERSION_URL = './manifest.json';
 
 const appInfo = $('appInfo'), updateBtn = $('updateAppBtn'), updateStatus = $('updateStatus');
@@ -2193,63 +2193,96 @@ function isNewerVersion(remote, current){
   return false;
 }
 
-function resetUpdateUI(){
-  updateStatus.textContent = 'Proveri da li postoji novija verzija na GitHubu.';
-  updateBtn.disabled = false;
-  updateBtn.textContent = 'Proveri ažuriranja';
-  updateBtn.onclick = checkGitHubUpdate;
+function setUpdateState(statusText, btnText, { disabled = false, onClick = null } = {}) {
+  updateStatus.textContent = statusText;
+  updateBtn.textContent = btnText;
+  updateBtn.disabled = disabled;
+  if (onClick) updateBtn.onclick = onClick;
+
+  motion(updateStatus, [
+    { opacity: 0, transform: 'translateY(4px)' },
+    { opacity: 1, transform: 'none' }
+  ], 380);
+  motion(updateBtn, [
+    { opacity: 0.65, transform: 'scale(0.98)' },
+    { opacity: 1, transform: 'none' }
+  ], 340);
 }
 
-async function checkGitHubUpdate(){
-  updateBtn.disabled = true;
-  updateStatus.textContent = 'Proveravam na GitHubu…';
+function resetUpdateUI() {
+  setUpdateState(
+    'Proveri da li postoji novija verzija na GitHubu.',
+    'Proveri ažuriranja',
+    { disabled: false, onClick: checkGitHubUpdate }
+  );
+}
+
+async function checkGitHubUpdate() {
+  const startedAt = Date.now();
+  const minDelay = 700; // minimalno trajanje provere da prelaz ne deluje presečeno
+
+  setUpdateState('Proveravam ažuriranja…', 'Proveravam…', { disabled: true });
+
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
-  try{
+
+  const waitMinDelay = async () => {
+    const remaining = minDelay - (Date.now() - startedAt);
+    if (remaining > 0) await new Promise(r => setTimeout(r, remaining));
+  };
+
+  try {
     const res = await fetch(GITHUB_VERSION_URL + '?t=' + Date.now(), {
       cache: 'no-store',
       signal: controller.signal
     });
     clearTimeout(timeout);
-    if(!res.ok) throw new Error('HTTP ' + res.status);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
 
-    if(data.version && isNewerVersion(String(data.version), APP_VERSION)){
-      updateStatus.textContent = `Dostupna je nova verzija ${data.version}${data.notes ? ' — ' + data.notes : ''}`;
-      updateBtn.textContent = 'Ažuriraj';
-      updateBtn.disabled = false;
-      updateBtn.onclick = async () => {
-  updateBtn.disabled = true;
-  updateStatus.textContent = 'Preuzimam novu verziju…';
-  try {
-    // 1. Obriši sav Cache Storage
-    if ('caches' in window) {
-      const keys = await caches.keys();
-      await Promise.all(keys.map(k => caches.delete(k)));
+    await waitMinDelay();
+
+    if (data.version && isNewerVersion(String(data.version), APP_VERSION)) {
+      setUpdateState(
+        `Dostupna je nova verzija ${data.version}${data.notes ? ' — ' + data.notes : ''}`,
+        'Ažuriraj',
+        {
+          disabled: false,
+          onClick: async () => {
+            setUpdateState('Preuzimam novu verziju…', 'Ažuriram…', { disabled: true });
+            try {
+              if ('caches' in window) {
+                const keys = await caches.keys();
+                await Promise.all(keys.map(k => caches.delete(k)));
+              }
+              if ('serviceWorker' in navigator) {
+                const regs = await navigator.serviceWorker.getRegistrations();
+                await Promise.all(regs.map(r => r.unregister()));
+              }
+            } catch {}
+            const url = new URL(location.href);
+            url.searchParams.set('v', String(data.version) + '-' + Date.now());
+            location.replace(url.toString());
+          }
+        }
+      );
+    } else {
+      setUpdateState(
+        `Aplikacija je ažurna (verzija ${APP_VERSION}).`,
+        'U redu',
+        { disabled: false, onClick: () => closeDialog(appInfo) }
+      );
     }
-    // 2. Odjavi stari Service Worker da ne bi servirao stari index.html
-    if ('serviceWorker' in navigator) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map(r => r.unregister()));
-    }
-  } catch {}
-  // 3. Forsiraj potpuno novo učitavanje sa servera
-const url = new URL(location.href);
-url.searchParams.set('v', String(data.version) + '-' + Date.now());
-location.replace(url.toString());
-};
-    }else{
-      updateStatus.textContent = `Aplikacija je ažurna (verzija ${APP_VERSION}).`;
-      updateBtn.textContent = 'U redu';
-      updateBtn.disabled = false;
-      updateBtn.onclick = () => closeDialog(appInfo);
-    }
-  }catch(err){
+  } catch (err) {
     clearTimeout(timeout);
-    updateStatus.textContent = err.name === 'AbortError'
-      ? 'Provera je istekla (nema odgovora sa GitHuba).'
-      : 'Provera nije uspela: ' + err.message;
-    updateBtn.disabled = false;
+    await waitMinDelay();
+    setUpdateState(
+      err.name === 'AbortError'
+        ? 'Provera je istekla (nema odgovora sa GitHuba).'
+        : 'Provera nije uspela: ' + err.message,
+      'Pokušaj ponovo',
+      { disabled: false, onClick: checkGitHubUpdate }
+    );
   }
 }
 
