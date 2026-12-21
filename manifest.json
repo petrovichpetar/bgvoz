@@ -2,7 +2,7 @@
   "id": "./",
   "name": "BG:Voz",
   "short_name": "BG:Voz",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "url": "https://github.com/petrovichpetar/bgvoz/releases/latest",
   "notes": "Ispravke i novi red vožnje.",
   "description": "Red vožnje BG:Voza, sledeći direktan polazak i dnevna obaveštenja.",
