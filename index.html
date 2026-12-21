@@ -1653,8 +1653,12 @@ $('findBtn').addEventListener('click',()=>{
   if(wasRestored)fillStations();
   render();
   if(wasRestored)animateRows();
-  motion(document.querySelector('.hero-label'),[{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}]);
-  motion(document.querySelector('.detail'),[{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],500,90);
+  motion($('hero'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],520);
+  motion(document.querySelector('.hero-label'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],480,30);
+  motion(document.querySelector('.next-time'),[{opacity:0,transform:'translateY(12px) scale(.96)'},{opacity:1,transform:'none'}],560,50);
+  motion(document.querySelector('.empty-hero'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],520,40);
+  motion(document.querySelector('.detail'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],500,90);
+  motion($('outlook'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],500,130);
   motion(document.querySelector('.next-row .train-icon'),[{transform:'scale(.75)'},{transform:'scale(1.12)'},{transform:'none'}],620);
   const hero=$('hero'), button=$('findBtn');
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
