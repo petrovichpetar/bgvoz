@@ -2176,8 +2176,8 @@ for(const dialog of [themes,notices,picker,$('calendar'),$('appInfo')]){
     closeDialog(dialog);
   });
 }
-const APP_VERSION = '2.0.2';
-const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/petrovichpetar/bgvoz/main/manifest.json';
+const APP_VERSION = '2.0.3';
+const GITHUB_VERSION_URL = './manifest.json';
 
 const appInfo = $('appInfo'), updateBtn = $('updateAppBtn'), updateStatus = $('updateStatus');
 $('appVersion').textContent = APP_VERSION;
@@ -2234,9 +2234,9 @@ async function checkGitHubUpdate(){
     }
   } catch {}
   // 3. Forsiraj potpuno novo učitavanje sa servera
-  const url = new URL(location.href);
-  url.searchParams.set('v', String(data.version));
-  location.replace(url.toString());
+const url = new URL(location.href);
+url.searchParams.set('v', String(data.version) + '-' + Date.now());
+location.replace(url.toString());
 };
     }else{
       updateStatus.textContent = `Aplikacija je ažurna (verzija ${APP_VERSION}).`;
@@ -2302,3 +2302,4 @@ document.addEventListener('pointerdown', (e) => {
 </script>
 </body>
 </html>
+
