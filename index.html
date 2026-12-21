@@ -29,10 +29,10 @@
   --active:#79e6fa;--on-active:#071e32;--end:#84baff;
   --next:#c7ddff22;--glow:#5ccaf828;--pulse:#65dfff80;--focus:var(--active);
   --ease-butter:cubic-bezier(0.28,0.22,0.72,0.78);
-  --dur-fast:.52s;
-  --dur-base:.78s;
-  --dur-slow:.95s;
-  --dur-ripple:1.1s;
+  --dur-fast:.42s;
+  --dur-base:.62s;
+  --dur-slow:.76s;
+  --dur-ripple:.88s;
 }
 :root[data-theme="light"]{
   color-scheme:light;
@@ -53,14 +53,14 @@ html{background:var(--paper);-webkit-text-size-adjust:100%}
 body{margin:0;position:relative;min-height:100vh;color:var(--ink);font:16px/1.4 Manrope,system-ui,sans-serif;letter-spacing:-.02em;isolation:isolate}
 .ambient{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
 .ambient::before,.ambient::after{
-  content:"";position:absolute;inset:-5%;animation:drift 23s ease-in-out infinite;
+  content:"";position:absolute;inset:-5%;animation:drift 18.4s ease-in-out infinite;
 }
 .ambient::before{
   background:radial-gradient(ellipse 65% 65% at 97% 32%,var(--g1),transparent 95%),
              radial-gradient(ellipse 55% 55% at 12% 96%,var(--g2),transparent 95%);
 }
 .ambient::after{
-  animation-duration:17s;animation-direction:reverse;
+  animation-duration:13.6s;animation-direction:reverse;
   background:radial-gradient(ellipse 60% 50% at 3% 5%,var(--g3),transparent 95%);
 }
 @keyframes drift{
@@ -144,19 +144,19 @@ main.choosing{display:block;max-width:510px;margin:clamp(30px,10vh,110px) auto c
 .empty-hero h2{font-size:25px;letter-spacing:-.04em}
 .empty-hero p{margin-top:10px;color:var(--sub);font-size:15px}
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse closest-side,var(--pulse),transparent);z-index:-1;opacity:0;pointer-events:none}
-.hero.emphasis::before{animation:halo 1.35s ease-out}
-.hero.emphasis :is(.next-time,.empty-hero){animation:spotlight 1.05s cubic-bezier(.22,.75,.26,1)}
+.hero.emphasis::before{animation:halo 1.08s ease-out}
+.hero.emphasis :is(.next-time,.empty-hero){animation:spotlight .84s var(--ease-butter)}
 #findBtn:active{
-  transform:translateY(4px) scale(.975);transition-duration:65ms;
+  transform:translateY(4px) scale(.975);transition-duration:52ms;
   box-shadow:inset 0 2px 5px #09152538,0 3px 12px var(--glow);
 }
-#findBtn.seeking:not(:active){animation:release .38s ease-out}
+#findBtn.seeking:not(:active){animation:release .30s var(--ease-butter)}
 @keyframes release{
   0%{transform:translateY(4px) scale(.975)}
   55%{transform:translateY(-1px) scale(1.01)}
   100%{transform:none}
 }
-#findBtn.seeking svg{animation:point .55s ease-in-out}
+#findBtn.seeking svg{animation:point .44s var(--ease-butter)}
 @keyframes point{45%{transform:translateY(4px)}}
 @keyframes halo{0%{opacity:0;transform:scale(.5)}25%{opacity:.4}100%{opacity:0;transform:scale(1)}}
 @keyframes spotlight{0%{transform:scale(1)}30%{transform:scale(1.1);text-shadow:0 0 .4em var(--pulse)}65%{transform:scale(.99)}100%{transform:scale(1)}}
@@ -469,7 +469,7 @@ dialog::backdrop{background:#070a1391;-webkit-backdrop-filter:blur(10px);backdro
 header{animation:appear .4s ease-out}
 .search-title{animation:appear .46s ease-out backwards}
 .route{animation:appear .48s .05s ease-out backwards}
-#findBtn.seeking::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff4,transparent);animation:shine .62s both;pointer-events:none}
+#findBtn.seeking::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff4,transparent);animation:shine .50s both;pointer-events:none}
 .find-icon,#moreBtn::after{transition:transform .3s}
 .next-row .train-icon{background:linear-gradient(120deg,var(--active),var(--end))}
 .next-row,[data-theme="light"] .next-row{border-color:var(--glow)}
@@ -634,7 +634,7 @@ transition:opacity var(--dur-base) var(--ease-butter), visibility var(--dur-base
   display:grid;
   justify-items:center;
   gap:14px;
-  animation:splashPop .6s cubic-bezier(.22,.8,.2,1) both;
+  animation:splashPop .48s var(--ease-butter) both;
 }
 .splash-logo{
   width:72px;height:72px;
@@ -736,7 +736,7 @@ transition:opacity var(--dur-base) var(--ease-butter), visibility var(--dur-base
 
 :is(button, a#fullPlan, .trip summary, .amoled-toggle):active{
   transform:scale(.965);
-  transition-duration:.22s;
+  transition-duration:.18s;
 }
 
 :is(.train-row .reveal-time, #stops button, .trip summary):active{
@@ -774,9 +774,9 @@ dialog.closing::backdrop{
 #themes[open] .swatch{
   animation:appear var(--dur-slow) var(--ease-butter) backwards;
 }
-header{animation:appear .6s var(--ease-butter)}
-.search-title{animation:appear .65s .04s var(--ease-butter) backwards}
-.route{animation:appear .68s .08s var(--ease-butter) backwards}
+header{animation:appear .48s var(--ease-butter)}
+.search-title{animation:appear .52s .03s var(--ease-butter) backwards}
+.route{animation:appear .54s .06s var(--ease-butter) backwards}
 .hero.emphasis .outlook,
 .trip[open] .trip-info,
 #toTop:not([hidden]){
@@ -958,9 +958,9 @@ Zastava Srbije · https://flagcdn.com/w80/rs.png
     </h1>
     <div class="current"><span id="dateDisplay"></span><span aria-hidden="true">·</span><span id="clock">--:--</span></div>
   </div>
-<div id="weather" hidden>
-  <span><svg id="weatherIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg><strong id="temperature"></strong></span>
-</div>
+  <div id="weather" hidden>
+    <span><svg id="weatherIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg><strong id="temperature"></strong></span>
+  </div>
 </header>
 <div class="plan-nav">
   <button id="backHome" class="icon-btn" aria-label="Nazad na početnu stranicu">
@@ -1389,7 +1389,7 @@ function setRoute(start,end){
   const current=route.getBoundingClientRect();
   const dy=previous.top-current.top;
   if(Math.abs(dy)>2 && Math.abs(dy)<innerHeight/2){
-    motion(document.querySelector('.journey'),[{transform:'translateY('+dy+'px)'},{transform:'none'}],650);
+    motion(document.querySelector('.journey'),[{transform:'translateY('+dy+'px)'},{transform:'none'}],520);
   }
   if(!planning&&targetId&&originId){
     motion(document.querySelector('.board-head'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}]);
@@ -1457,13 +1457,13 @@ function openPicker(from){
   if(matchMedia('(pointer:fine)').matches)query.focus({preventScroll:true});
 }
 function pickStop(id){
-  picker.close();
+  closeDialog(picker);
   if(pickingFrom)setRoute(id,targetId);
   else setRoute(originId,id);
 }
 $('fromSelect').onclick=()=>openPicker(true);
 $('toSelect').onclick=()=>openPicker(false);
-$('pickerClose').onclick=()=>picker.close();
+$('pickerClose').onclick=()=>closeDialog(picker);
 $('clearStop').onclick=()=>pickStop('');
 picker.addEventListener('close',()=>{
   if(!picker.open){
@@ -1496,12 +1496,12 @@ picker.addEventListener('keydown',e=>{
 
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const BUTTER_EASE='cubic-bezier(0.28,0.22,0.72,0.78)';
-function motion(el,frames,duration=780,delay=0){
+function motion(el,frames,duration=620,delay=0){
   if(!reducedMotion.matches)el?.animate?.(frames,{duration,delay,easing:BUTTER_EASE,fill:'backwards'});
 }
 function animateRows(start=0){
   const rows=[...$('trainList').children].slice(start,start+9);
-  rows.forEach((row,i)=>motion(row,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],780,i*65));
+  rows.forEach((row,i)=>motion(row,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],620,i*52));
 }
 function setBoardMode(mode){
   if(boardMode===mode)return;
@@ -1607,9 +1607,9 @@ for(const theme of palettes){
     if(theme.id===document.documentElement.dataset.palette)return;
     saveTheme(theme.id);
     applyTheme(theme.id);
-    motion($('themeBtn'),[{transform:'rotate(-40deg) scale(.8)'},{transform:'none'}],400);
-    motion(document.querySelector('.ambient'),[{opacity:.2},{opacity:1}],500);
-    motion($('findBtn'),[{opacity:.6,transform:'scale(.97)'},{opacity:1,transform:'none'}],360);
+    motion($('themeBtn'),[{transform:'rotate(-40deg) scale(.8)'},{transform:'none'}],320);
+    motion(document.querySelector('.ambient'),[{opacity:.2},{opacity:1}],400);
+    motion($('findBtn'),[{opacity:.6,transform:'scale(.97)'},{opacity:1,transform:'none'}],290);
   });
   $(theme.mode+'Themes').append(option);
 }
@@ -1632,7 +1632,7 @@ amoledToggle.addEventListener('change',()=>{
 $('swapBtn').addEventListener('click',()=>{
   setRoute(targetId,originId);
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    $('swapBtn').querySelector('svg').animate?.([{transform:'rotate(0)'},{transform:'rotate(180deg)'}],{duration:780,easing:BUTTER_EASE});
+    $('swapBtn').querySelector('svg').animate?.([{transform:'rotate(0)'},{transform:'rotate(180deg)'}],{duration:620,easing:BUTTER_EASE});
   }
 });
 $('upcomingBtn').addEventListener('click',()=>setBoardMode('upcoming'));
@@ -1654,8 +1654,8 @@ $('findBtn').addEventListener('click',()=>{
   render();
   if(wasRestored)animateRows();
   motion(document.querySelector('.hero-label'),[{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}]);
-  motion(document.querySelector('.detail'),[{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],620,110);
-  motion(document.querySelector('.next-row .train-icon'),[{transform:'scale(.75)'},{transform:'scale(1.12)'},{transform:'none'}],780);
+  motion(document.querySelector('.detail'),[{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],500,90);
+  motion(document.querySelector('.next-row .train-icon'),[{transform:'scale(.75)'},{transform:'scale(1.12)'},{transform:'none'}],620);
   const hero=$('hero'), button=$('findBtn');
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const bounds=hero.getBoundingClientRect();
@@ -1674,11 +1674,11 @@ $('findBtn').addEventListener('click',()=>{
     highlightTimer=setTimeout(()=>{
       hero.classList.remove('emphasis');
       button.classList.remove('seeking');
-    },1450);
-  },move && !reduced?320:0);
+    },1160);
+  },move && !reduced?260:0);
 });
 $('refreshBtn').addEventListener('click',()=>{
-  motion($('refreshBtn').querySelector('svg'),[{transform:'rotate(0)'},{transform:'rotate(360deg)'}],780);
+  motion($('refreshBtn').querySelector('svg'),[{transform:'rotate(0)'},{transform:'rotate(360deg)'}],620);
   render();animateRows();
 });
 $('moreBtn').addEventListener('click',()=>{
@@ -1760,16 +1760,16 @@ $('chooseDay').onclick=()=>{
 };
 $('prevMonth').onclick=()=>drawMonth(-1);
 $('nextMonth').onclick=()=>drawMonth(1);
-$('calClose').onclick=()=>$('calendar').close();
+$('calClose').onclick=()=>closeDialog($('calendar'));
 $('calToday').onclick=()=>{
-  $('calendar').close();
+  closeDialog($('calendar'));
   selectDay(localParts(new Date()).key);
 };
 $('weekDays').onclick=$('monthDays').onclick=e=>{
   const button=e.target.closest('button');
   if(!button)return;
   const inCalendar=$('calendar').open;
-  if(inCalendar)$('calendar').close();
+  if(inCalendar)closeDialog($('calendar'));
   selectDay(button.value);
   if(!inCalendar)$('weekDays').querySelector('[aria-pressed="true"]').focus({preventScroll:true});
 };
@@ -1830,7 +1830,7 @@ function drawTrips(){
   if(retry)retry.onclick=()=>all.length?$('periods').firstElementChild.click():$('chooseDay').click();
   // Posle izmene filtera na širokom ekranu prikaži početak nove liste.
   if($('planResults').getBoundingClientRect().top<0)window.scrollTo(0,0);
-  motion($('trips'),[{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}],450);
+  motion($('trips'),[{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}],360);
   history.replaceState(history.state,'',planHash(planDate,period));
 }
 function planHash(date,part){
@@ -1863,6 +1863,17 @@ function switchView(){
     fillStations();render();
   }
   window.scrollTo(0,0);
+  if(planning){
+    motion(document.querySelector('.plan-nav'),[{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],520);
+    motion($('planControls'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],620,40);
+    motion($('planResults'),[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],620,80);
+  }else{
+    motion(document.querySelector('header'),[{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],520);
+    motion(document.querySelector('.journey'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],620,40);
+    if(!document.querySelector('main').classList.contains('choosing')){
+      motion(document.querySelector('.board'),[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],620,80);
+    }
+  }
   $(planning?'planTitle':'fullPlan').focus({preventScroll:true});
 }
 $('fullPlan').addEventListener('click',e=>{
@@ -1988,7 +1999,7 @@ restoreLastSearch();
 fillStations();
 render();
 switchView();
-motion($('findBtn'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],480,100);
+motion($('findBtn'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],380,80);
 setInterval(render,15000);
 updateWeather();
 setInterval(updateWeather,60000);
@@ -2127,7 +2138,7 @@ async function updateNotices(force=false){
 $('noticeBtn').addEventListener('click',()=>{
   allNotices=false;
   showNotices();
-  motion($('noticeBtn').querySelector('svg'),[{transform:'rotate(-18deg)'},{transform:'rotate(15deg)'},{transform:'none'}],780);
+  motion($('noticeBtn').querySelector('svg'),[{transform:'rotate(-18deg)'},{transform:'rotate(15deg)'},{transform:'none'}],620);
   notices.showModal();
   $('noticeList').scrollTop=0;
   updateNotices(!!checkedAt && Date.now()-checkedAt>60000);
@@ -2148,7 +2159,7 @@ $('noticeBtn').addEventListener('click',()=>{
     }
   },3000);
 });
-$('noticeClose').onclick=()=>notices.close();
+$('noticeClose').onclick=()=>closeDialog(notices);
 notices.addEventListener('close',()=>clearTimeout(readNoticeTimer));
 for(const dialog of [themes,notices,picker,$('calendar'),$('appInfo')]){
   dialog.addEventListener('click',e=>{
@@ -2204,22 +2215,25 @@ async function checkGitHubUpdate(){
       updateBtn.textContent = 'Ažuriraj';
       updateBtn.disabled = false;
       updateBtn.onclick = async () => {
-        updateBtn.disabled = true;
-        updateStatus.textContent = 'Preuzimam novu verziju…';
-        try {
-          if ('caches' in window) {
-            const keys = await caches.keys();
-            await Promise.all(keys.map(k => caches.delete(k)));
-          }
-          if ('serviceWorker' in navigator) {
-            const regs = await navigator.serviceWorker.getRegistrations();
-            await Promise.all(regs.map(r => r.unregister()));
-          }
-        } catch {}
-        const url = new URL(location.href);
-        url.searchParams.set('v', String(data.version));
-        location.replace(url.toString());
-      };
+  updateBtn.disabled = true;
+  updateStatus.textContent = 'Preuzimam novu verziju…';
+  try {
+    // 1. Obriši sav Cache Storage
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    // 2. Odjavi stari Service Worker da ne bi servirao stari index.html
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+  } catch {}
+  // 3. Forsiraj potpuno novo učitavanje sa servera
+  const url = new URL(location.href);
+  url.searchParams.set('v', String(data.version));
+  location.replace(url.toString());
+};
     }else{
       updateStatus.textContent = `Aplikacija je ažurna (verzija ${APP_VERSION}).`;
       updateBtn.textContent = 'U redu';
@@ -2257,7 +2271,7 @@ setTimeout(() => {
   const splash = $('splash');
   if (!splash) return;
   splash.classList.add('hide');
-  setTimeout(() => splash.remove(), 850);
+  setTimeout(() => splash.remove(), 680);
 }, 2000);
 // Globalni suptilni talas (ripple) na svaku interakciju
 document.addEventListener('pointerdown', (e) => {
